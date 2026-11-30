@@ -66,7 +66,7 @@
     const dialog = document.createElement('dialog');
     dialog.className = 'image-dialog';
     dialog.setAttribute('aria-label', 'Image viewer');
-    dialog.innerHTML = '<form method="dialog"><button class="dialog-close" aria-label="Close image viewer">Close <span aria-hidden="true">×</span></button></form><p id="image-status" role="status"></p><img alt=""><p class="image-caption"></p><a class="text-link" target="_blank" rel="noopener">Open original image ↗</a>';
+    dialog.innerHTML = '<form method="dialog"><span class="dialog-steps"><button type="button" class="dialog-step" data-step="-1" aria-label="Previous image">←</button><button type="button" class="dialog-step" data-step="1" aria-label="Next image">→</button><span class="dialog-count" aria-live="polite"></span></span><button class="dialog-close" aria-label="Close image viewer">Close <span aria-hidden="true">×</span></button></form><p id="image-status" role="status"></p><img alt=""><p class="image-caption"></p><a class="text-link" target="_blank" rel="noopener">Open original image ↗</a>';
     document.body.append(dialog);
     const preview = dialog.querySelector('img');
     const status = dialog.querySelector('#image-status');
@@ -85,9 +85,13 @@
         { duration: back ? 420 : 580, easing: 'cubic-bezier(.16,1,.3,1)', fill: back ? 'forwards' : 'none' });
       run.onfinish = run.oncancel = () => { dialog.style.overflow = ''; if (back) run.cancel(); };
     };
-    galleryLinks.forEach(link => link.addEventListener('click', event => {
-      event.preventDefault();
+    const links = [...galleryLinks];
+    const count = dialog.querySelector('.dialog-count');
+    dialog.querySelector('.dialog-steps').hidden = links.length < 2;
+    // direction 0 opens the viewer from a thumbnail; -1 and 1 step to the neighbouring picture inside it
+    const show = (link, direction) => {
       opener = link;
+      count.textContent = `${links.indexOf(link) + 1} / ${links.length}`;
       const thumb = link.querySelector('img');
       preview.alt = thumb.alt;
       dialog.querySelector('.image-caption').textContent = preview.alt;
@@ -102,13 +106,25 @@
       original.onerror = () => { if (full === original && shown) status.textContent = 'Showing a smaller preview; the original image could not load.'; };
       original.src = link.href;
       if (!shown) preview.src = link.href;
+      if (direction) {
+        if (canFly()) preview.animate([{ opacity: 0, transform: `translateX(${direction * 28}px)` }, { opacity: 1, transform: 'none' }], { duration: 380, easing: 'cubic-bezier(.16,1,.3,1)' });
+        return;
+      }
       dialog.showModal();
       document.body.classList.add('dialog-open');
       if (shown && canFly()) {
         preview.style.opacity = '0';
         preview.decode().catch(() => {}).then(() => { preview.style.opacity = ''; fly(thumb, false); });
       }
-    }));
+    };
+    const step = direction => show(links[(links.indexOf(opener) + direction + links.length) % links.length], direction);
+    links.forEach(link => link.addEventListener('click', event => { event.preventDefault(); show(link, 0); }));
+    dialog.querySelectorAll('.dialog-step').forEach(button => button.addEventListener('click', () => step(Number(button.dataset.step))));
+    dialog.addEventListener('keydown', event => {
+      if (links.length < 2 || event.altKey || event.ctrlKey || event.metaKey) return;
+      if (event.key === 'ArrowRight') { event.preventDefault(); step(1); }
+      if (event.key === 'ArrowLeft') { event.preventDefault(); step(-1); }
+    });
     preview.addEventListener('load', () => { preview.hidden = false; status.textContent = ''; });
     preview.addEventListener('error', () => { status.textContent = 'This image could not load. Try opening the original image below.'; });
     dialog.addEventListener('click', event => {
@@ -117,6 +133,8 @@
     });
     dialog.addEventListener('close', () => {
       full = null;
+      // after stepping, the picture flies home to its own thumbnail, which is brought on screen first
+      opener?.scrollIntoView({ block: 'nearest', behavior: 'instant' });
       if (opener && !preview.hidden) fly(opener.querySelector('img'), true);
       document.body.classList.remove('dialog-open');
       opener?.focus({ preventScroll: true });
@@ -157,42 +175,87 @@
   }
 })();
 
-/* Even line breaks: a short block whose last line would hold only a word or two is balanced instead */
+/* Even line breaks. A heading never breaks inside a hyphenated word, and a block whose last line would hold
+   only a word or two gives up a little width so the words above flow down to it. */
 (() => {
   if (!CSS.supports('text-wrap', 'balance')) return;
+  // hyphenated words in headings stay whole ("few-layer" never splits across two lines)
+  document.querySelectorAll('main :is(h1, h2, h3, h4)').forEach(heading => {
+    const walker = document.createTreeWalker(heading, NodeFilter.SHOW_TEXT);
+    const nodes = [];
+    for (let node; (node = walker.nextNode());) if (/[^\s-]-[^\s-]/.test(node.data)) nodes.push(node);
+    nodes.forEach(node => {
+      const parts = node.data.split(/((?:[^\s-]+-)+[^\s-]+)/);
+      const out = document.createDocumentFragment();
+      parts.forEach((part, k) => {
+        if (k % 2 && part.length <= 18) { const span = document.createElement('span'); span.style.whiteSpace = 'nowrap'; span.textContent = part; out.append(span); }
+        else if (part) out.append(part);
+      });
+      node.replaceWith(out);
+    });
+  });
+
   const SEL = 'main :is(p, li, dd, figcaption, blockquote)';
-  const lineEnds = (el) => {
+  // the laid-out lines of a block: an inline element and its own text both report a box per line
+  const tail = (el) => {
     const range = document.createRange();
     range.selectNodeContents(el);
     const lines = [];
     for (const rc of range.getClientRects()) {
       if (!rc.width || !rc.height) continue;
-      // an inline element and its own text both report a box per line, so match against every line seen
       const mid = rc.top + rc.height / 2, line = lines.find(l => Math.abs(l.mid - mid) < rc.height / 2);
-      if (line) line.right = Math.max(line.right, rc.right);
-      else lines.push({ mid, right: rc.right });
+      if (line) { line.left = Math.min(line.left, rc.left); line.right = Math.max(line.right, rc.right); }
+      else lines.push({ mid, left: rc.left, right: rc.right });
     }
-    return lines.sort((a, b) => a.mid - b.mid);
+    const last = lines.sort((a, b) => a.mid - b.mid)[lines.length - 1];
+    return { lines: lines.length, width: last ? last.right - last.left : 0 };
   };
+  let pass = 0;
   const settle = () => {
+    const mine = ++pass;
     const els = [...document.querySelectorAll(SEL)];
-    els.forEach(el => { if (el.dataset.even) { el.style.textWrap = ''; delete el.dataset.even; } });
-    const short = els.filter(el => {
-      if (!el.offsetParent || el.querySelector(':scope > :is(p, ul, ol, div, figure)')) return false;
+    els.forEach(el => { if ('even' in el.dataset) { el.style.textWrap = el.style.maxWidth = ''; delete el.dataset.even; } });
+    const short = [];
+    for (const el of els) {
+      // text inside a closed <details> is laid out (and settled) when it opens
+      if (!el.offsetParent || el.closest('details:not([open]) > :not(summary)') || el.querySelector(':scope > :is(p, ul, ol, div, figure)')) continue;
       const cs = getComputedStyle(el);
-      if (!/^(block|list-item)$/.test(cs.display) || cs.whiteSpace === 'nowrap') return false;
-      const lines = lineEnds(el);
-      if (lines.length < 2 || lines.length > 6) return false;
-      const box = el.getBoundingClientRect(), left = box.left + parseFloat(cs.paddingLeft) + parseFloat(cs.borderLeftWidth);
+      if (!/^(block|list-item)$/.test(cs.display) || cs.whiteSpace === 'nowrap') continue;
+      const now = tail(el);
+      if (now.lines < 2) continue;
       const width = el.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
-      return (lines[lines.length - 1].right - left) < width * .4;
-    });
-    short.forEach(el => { el.style.textWrap = 'balance'; el.dataset.even = ''; });
+      if (now.width >= width * .4) continue;
+      const boxed = parseFloat(cs.borderTopWidth) > 0 || !/rgba\(0, 0, 0, 0\)|transparent/.test(cs.backgroundColor);
+      short.push({ el, lines: now.lines, width, extra: cs.boxSizing === 'border-box' ? el.offsetWidth - width : 0, balance: now.lines === 2 || boxed || cs.textAlign === 'center' });
+    }
+    const even = ({ el, lines, width, extra, balance }) => {
+      el.dataset.even = '';
+      if (balance) { el.style.textWrap = 'balance'; return; }
+      // the least narrowing that brings the last line up to two fifths of the measure without adding a line
+      let low = 0, high = width * .3, best = 0;
+      for (let i = 0; i < 6; i++) {
+        const cut = (low + high) / 2;
+        el.style.maxWidth = (width - cut + extra) + 'px';
+        const now = tail(el);
+        if (now.lines > lines) high = cut;
+        else if (now.width >= width * .38) { best = cut; high = cut; }
+        else low = cut;
+      }
+      el.style.maxWidth = best ? (width - best + extra) + 'px' : '';
+      if (!best && lines <= 6) el.style.textWrap = 'balance';
+    };
+    // top of the page first, a few milliseconds per frame, so a long page never stalls on this
+    const work = () => {
+      if (mine !== pass) return;
+      const stop = performance.now() + 6;
+      while (short.length && performance.now() < stop) even(short.shift());
+      if (short.length) requestAnimationFrame(work);
+    };
+    work();
   };
   let width = innerWidth, timer;
   const run = () => document.fonts.ready.then(() => requestAnimationFrame(settle));
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', run, { once: true }); else run();
-  // a closed <details> lays its text out only once it opens
   document.addEventListener('toggle', event => { if (event.target.open) settle(); }, true);
   addEventListener('resize', () => {
     if (innerWidth === width) return;

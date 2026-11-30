@@ -198,7 +198,20 @@ input[type=text]:focus-visible, input[type=email]:focus-visible, input[type=sear
 .contact-topics h2 { margin: 0 0 12px; font: 600 15px/1.4 var(--font); letter-spacing: 0; color: var(--ink); }
 .contact-topics ul { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
 .contact-topics li { padding: 6px 14px; border-radius: 999px; background: var(--surface); font-size: 15px; line-height: 1.5; }
-@media (min-width: 900px) { .contact-details { position: sticky; top: 112px; } }
+@media (min-width: 901px) { .contact-details { position: sticky; top: 112px; } }
+/* on a tablet the left column is too narrow to read: the two parts stack */
+@media (max-width: 900px) { .contact-grid { grid-template-columns: 1fr; gap: 34px; } }
 @media (max-width: 720px) { .contact-details .contact-intro { font-size: 19px; } }
 /* a required field is marked by a small beam dot after its label (the field itself carries `required` for assistive tech) */
 .req { display: inline-block; width: 6px; height: 6px; margin-left: 6px; border-radius: 50%; background: var(--beam, var(--accent)); vertical-align: .45em; }
+
+/* gallery: the pointer says a picture opens; inside the viewer, arrows (or the arrow keys) step through the set */
+.gallery-image { cursor: zoom-in; }
+.image-dialog form { justify-content: space-between; align-items: center; gap: 12px; }
+.dialog-steps { display: inline-flex; align-items: center; gap: 8px; }
+.dialog-steps[hidden] { display: none; }
+.dialog-step { width: 44px; height: 44px; border: 1px solid var(--line); border-radius: 50%; background: var(--surface); color: var(--ink); font-size: 18px; line-height: 1; cursor: pointer; }
+.dialog-step:hover { border-color: var(--accent); color: var(--accent); }
+.dialog-step:active { transform: scale(.94); }
+.dialog-count { margin-left: 8px; font-size: 15px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.image-dialog form:has(.dialog-steps[hidden]) { justify-content: end; }

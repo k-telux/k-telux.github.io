@@ -74,7 +74,7 @@
   .project-group--current .project-copy { padding: 22px 22px 24px; }
   .project-group--current .project-item h3, .project-item h3 { font-size: 22px; }
   .project-copy { padding: 20px 22px 22px; }
-  .project-meta { flex-direction: column; gap: 2px; }
+  .project-meta { flex-wrap: wrap; gap: 2px 14px; }
 }
 /* the shared gradient definition takes no room (as an inline SVG it would leave an empty line above the page) */
 .project-defs { position: absolute; width: 0; height: 0; overflow: hidden; }

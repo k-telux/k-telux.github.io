@@ -9,7 +9,7 @@ redirect_from:
 - /about.html
 ---
 
-<link rel="stylesheet" href="/assets/horizon/research.css?v=research-5">
+<link rel="stylesheet" href="/assets/horizon/research.css?v=research-6">
 <link rel="stylesheet" href="/assets/horizon/home-motion.css?v=home-8">
 <script src="/assets/horizon/hero-backdrop.js?v=hero-3" defer></script>
 <script src="/assets/horizon/research-scenes.js?v=scenes-9" defer></script>

@@ -46,4 +46,3 @@ lede: The people, places, and shared moments behind the research.
     </figure>
   </div>
 </section>
-<p class="small-note">Select any image to view it at full size.</p>
