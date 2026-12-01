@@ -163,87 +163,86 @@
       },
     },
 
-    /* ---------- moire: twist one honeycomb flake on another until the beat pattern has the period asked for ---------- */
+    /* ---------- moire: two honeycomb flakes and the dials that set their beat pattern (a display, not a game; after Jiaqi Cai's "Graphene Moiré") ---------- */
     moire: {
       title: 'Dial the moiré',
-      how: 'Drag the flake or the dial to twist the top layer. Bring the bright moiré spots into the rings, then press Lock.',
-      physics: 'WS₂ is 4% smaller than WSe₂, so the two honeycombs drift in and out of step like two close notes. The beat is the moiré pattern, and each of its cells is a trap that holds an exciton. One degree of twist changes the period by about a nanometre, which is why the angle is set so carefully when a bilayer is stacked; even perfectly aligned, the mismatch caps the period near 8 nm.',
-      A: 2.4, RATIO: .3153 / .3282, NM: .3282 / 2.4, CX: 82, CY: 80, R: 78, RT: 70, MAX: 8, SWEEP: 2.6, // lattice constant in drawing units; nm per unit
-      init(s) { s.streak = 0; s.th = 30; s.intro = 0; this.round(s); },
-      demo(s) { s.intro = this.SWEEP; s.target = 3.1; s.th = 2.3; },
-      // The two vectors of the moiré lattice at a twist of `deg`: the points where the lattices fall back into step.
+      how: 'Drag a slider, or drag the flake itself to twist it finely. Replay lays the top layer down at 30° and turns it into register.',
+      physics: 'Two honeycombs that differ a little in size or in angle drift in and out of step like two close notes, and the beat is the moiré pattern. For a mismatch δ and a twist θ (in radians) its period is close to a / √(δ² + θ²): the 4% between WS₂ and WSe₂ caps it near 8 nm however well the layers are aligned, while two identical layers have no cap at all. Each cell of the pattern is a trap that can hold an exciton. The display follows Jiaqi Cai’s “Graphene Moiré”.',
+      CX: 82, CY: 80, R: 78, RT: 70, SWEEP: 2.6,
+      // mismatches that name a real pair: percent, name, lattice constant of the larger (bottom) layer in nm
+      PAIRS: [[0, 'two WSe₂ layers', .3282], [1.72, 'graphene on hBN', .2504], [3.93, 'WS₂ on WSe₂', .3282]],
+      // the dials: where a value sits on its track (get), the value at a place on the track (set), and how it reads
+      SL: [
+        { k: 'th', label: 'twist', c: CO, get: (v) => Math.sqrt(v / 30), set: (u) => 30 * u * u, fmt: (v) => `${v.toFixed(2)}°` }, // (the small angles get most of the track)
+        { k: 'mis', label: 'lattice mismatch', c: CO, get: (v) => v / 8, set: (u) => 8 * u, fmt: (v) => `${v.toFixed(2)}%` },
+        { k: 'a', label: 'zoom', c: WH, get: (v) => Math.log(v / 1.6) / Math.log(4), set: (u) => 1.6 * 4 ** u, fmt: (v) => `${(v / 2.4).toFixed(1)}×` },
+        { k: 'lw', label: 'line width', c: WH, get: (v) => (v - .05) / .3, set: (u) => .05 + .3 * u, fmt: (v) => `${v.toFixed(2)} a` },
+      ],
+      // s.a: the lattice constant of the bottom layer in drawing units; s.lw: the width of a bond as a share of it
+      init(s) { s.th = 30; s.mis = 3.93; s.a = 2.4; s.lw = .2; s.intro = 0; s.grab = null; },
+      demo(s) { s.intro = this.SWEEP; s.th = 4.2; s.a = 3.6; s.lw = .22; },
+      // The two vectors of the moiré lattice: the points where the lattices fall back into step.
       // A point r of the top layer sits over M⁻¹r of the bottom one, so they agree again where (1 − M⁻¹) r is a lattice vector.
-      vectors(deg) {
-        const t = deg * Math.PI / 180, c = Math.cos(t) / this.RATIO, n = Math.sin(t) / this.RATIO, p = 1 - c, det = p * p + n * n;
+      vectors(deg, a, ratio) {
+        const t = deg * Math.PI / 180, c = Math.cos(t) / ratio, n = Math.sin(t) / ratio, p = 1 - c, det = p * p + n * n; if (det < 1e-9) return null;
         const inv = (x, y) => [(p * x + n * y) / det, (-n * x + p * y) / det];
-        return [inv(this.A, 0), inv(this.A / 2, this.A * .866)];
+        return [inv(a, 0), inv(a / 2, a * .866)];
       },
-      shell(v) { const [a, b] = v; return [a, b, [b[0] - a[0], b[1] - a[1]], [-a[0], -a[1]], [-b[0], -b[1]], [a[0] - b[0], a[1] - b[1]]]; },
-      round(s) { let t; do { t = 1.5 + 5 * Math.random(); } while (Math.abs(t - Math.min(s.th, this.MAX)) < 1.2 && s.intro >= this.SWEEP); s.target = t; s.grab = null; s.done = false; },
-      // one honeycomb, drawn once at the size of the screen and turned as a picture from then on
-      layer(scale, a, c) {
-        const D = this.R * 2 + 4, cv = document.createElement('canvas'); cv.width = cv.height = Math.ceil(D * scale);
-        const g = cv.getContext('2d'), h = a * .866, m = D / 2, nj = Math.ceil(m / h) + 1, ni = Math.ceil(m / a) + 1, r = a / Math.sqrt(3);
-        const vx = [0, 1, 2, 3].map((k) => r * Math.cos(Math.PI / 6 + k * Math.PI / 3)), vy = [0, 1, 2, 3].map((k) => -r * Math.sin(Math.PI / 6 + k * Math.PI / 3));
-        g.scale(scale, scale); g.strokeStyle = rgba(c, .9); g.lineWidth = Math.max(a * .13, .8 / scale); g.lineJoin = 'round'; g.beginPath();
-        // three sides of every hexagon are all the bonds, each once
-        for (let j = -nj; j <= nj; j++) for (let i = -ni; i <= ni; i++) { const x = m + (i + (j & 1) * .5) * a, y = m + j * h; g.moveTo(x + vx[0], y + vy[0]); for (let k = 1; k < 4; k++) g.lineTo(x + vx[k], y + vy[k]); }
-        g.stroke(); return cv;
+      // One honeycomb as a tile that repeats: n × n of its rectangular cells (a wide, √3 a tall), at the size of the screen.
+      // A tile is a few bonds, so it is redrawn at once when a dial moves; a flake is filled with it.
+      tile(scale, a, lw, c) {
+        const h = a * Math.sqrt(3), n = Math.max(1, Math.ceil(48 / (a * scale))), r = a / Math.sqrt(3), cv = document.createElement('canvas');
+        cv.width = Math.round(n * a * scale); cv.height = Math.round(n * h * scale);
+        const g = cv.getContext('2d'), vx = [0, 1, 2, 3].map((k) => r * Math.cos(Math.PI / 6 + k * Math.PI / 3)), vy = [0, 1, 2, 3].map((k) => -r * Math.sin(Math.PI / 6 + k * Math.PI / 3));
+        g.scale(cv.width / (n * a), cv.height / (n * h)); g.strokeStyle = rgba(c, .9); g.lineWidth = Math.max(a * lw, .7 / scale); g.lineJoin = 'round'; g.beginPath();
+        // three sides of every hexagon are all the bonds, each once; a hexagon is centred on the corner of the tile
+        for (let j = -1; j <= 2 * n + 1; j++) for (let i = -1; i <= n + 1; i++) { const x = (i + (j & 1) * .5) * a, y = j * h / 2; g.moveTo(x + vx[0], y + vy[0]); for (let k = 1; k < 4; k++) g.lineTo(x + vx[k], y + vy[k]); }
+        g.stroke(); return { cv, w: n * a, h: n * h };
       },
       draw(s, ctx, dt) {
-        const { A, CX, CY: CYc, R, RT, MAX, NM, SWEEP } = this, S0 = 190, S1 = 306, SY = 120, SX = (d) => S0 + clamp(d / MAX) * (S1 - S0);
-        const inView = s.inside && Math.hypot(s.x - CX, s.y - CYc) < RT, onDial = s.inside && Math.abs(s.y - SY) < 9 && s.x > S0 - 8 && s.x < S1 + 8;
+        const { CX, CY: CYc, R, RT, SWEEP, SL, PAIRS } = this, S0 = 180, S1 = 306, TY = (i) => 64 + i * 22;
+        const inView = s.inside && Math.hypot(s.x - CX, s.y - CYc) < RT, replay = inBox(s, 246, 140, 60, 16);
+        let over = null; if (s.inside && s.x > S0 - 8 && s.x < S1 + 8) SL.forEach((q, i) => { if (Math.abs(s.y - TY(i)) < 9) over = q.k; });
         // the flake is laid down at 30° and turned into register: the pattern grows out of nothing on the way
-        const sweeping = s.intro < SWEEP;
-        if (sweeping) { s.intro += dt; s.th = 30 * (1 - clamp(s.intro / SWEEP)) ** 3; if (s.pressed) { s.intro = SWEEP; s.th = Math.min(s.th, MAX); } }
-        if (s.pressed && !s.done) { s.grab = onDial ? 'dial' : inView ? 'view' : null; s.px = s.x; }
+        if (s.pressed) { if (replay) { s.intro = 0; s.grab = null; } else { s.intro = SWEEP; s.grab = over || (inView ? 'view' : null); s.px = s.x; } }
         if (!s.down) s.grab = null;
-        if (s.grab === 'dial') s.th = clamp((s.x - S0) / (S1 - S0)) * MAX;
-        if (s.grab === 'view') { s.th = clamp(s.th + (s.x - s.px) * .03, 0, MAX); s.px = s.x; } // geared down: the flake is the fine control
-        const v = this.vectors(s.th), tv = this.vectors(s.target), per = Math.hypot(v[0][0], v[0][1]), tper = Math.hypot(tv[0][0], tv[0][1]), ring = .1 * tper;
-        const nm = per * NM, tnm = tper * NM, rad = s.th * Math.PI / 180;
-        const lock = !s.done && !sweeping && inBox(s, 246, 135, 60, 18);
-        if (s.pressed && lock) {
-          const want = this.shell(tv), off = Math.max(...v.map((p) => Math.min(...want.map((q) => Math.hypot(p[0] - q[0], p[1] - q[1])))));
-          const dens = 2 / (Math.sqrt(3) * nm * nm) * 100; // one exciton per cell, in 10¹² cm⁻²
-          s.done = true;
-          if (off <= ring) { s.streak++; burst(s, CX, CYc, 26, CY); say(s, `✓ ${nm.toFixed(1)} nm  ·  one exciton per cell is ${dens.toFixed(1)} × 10¹² cm⁻²`, CY, 3, () => this.round(s)); }
-          else { s.streak = 0; say(s, `✗ ${nm.toFixed(1)} nm  ·  ${tnm.toFixed(1)} nm takes a twist of ${s.target.toFixed(1)}°`, CO, 3, () => this.round(s)); }
-        }
-        s.stat = `streak ${s.streak}`;
+        if (s.intro < SWEEP) { s.intro += dt; s.th = 30 * (1 - clamp(s.intro / SWEEP)) ** 3; }
+        const held = SL.find((q) => q.k === s.grab);
+        if (held) { let v = held.set(clamp((s.x - S0) / (S1 - S0))); if (held.k === 'mis') PAIRS.forEach((p) => { if (Math.abs(v - p[0]) < .15) v = p[0]; }); s[held.k] = v; }
+        if (s.grab === 'view') { s.th = clamp(s.th + (s.x - s.px) * .03, 0, 30); s.px = s.x; } // geared down: the flake is the fine control
+        const ratio = 1 - s.mis / 100, rad = s.th * Math.PI / 180, v = this.vectors(s.th, s.a, ratio), per = v ? Math.hypot(v[0][0], v[0][1]) : Infinity;
+        const cells = per / s.a, pair = PAIRS.find((p) => p[0] === s.mis), nm = cells * (pair ? pair[2] : .33), dens = 2 / (Math.sqrt(3) * nm * nm) * 100; // one per cell, in 10¹² cm⁻²
+        s.stat = nm >= 1 && nm < 100 ? `one particle per moiré cell is ${dens.toFixed(dens < 10 ? 1 : 0)} × 10¹² cm⁻²` : '';
         // the two flakes
-        const m = ctx.getTransform(), scale = Math.min(6, Math.hypot(m.a, m.b));
-        if (!s.layers || Math.abs(scale - s.scale) > .01) { s.scale = scale; s.layers = [this.layer(scale, A, VI), this.layer(scale, A * this.RATIO, CO)]; }
-        const D = R * 2 + 4, hex = (r) => { ctx.beginPath(); for (let k = 0; k < 6; k++) { const a = k * Math.PI / 3; k ? ctx.lineTo(r * Math.cos(a), r * Math.sin(a)) : ctx.moveTo(r, 0); } ctx.closePath(); };
-        const spots = (vec, lim, f) => { const [a, b] = vec, n = Math.ceil(lim / (Math.hypot(a[0], a[1]) * .866)) + 1; for (let i = -n; i <= n; i++) for (let j = -n; j <= n; j++) { const x = i * a[0] + j * b[0], y = i * a[1] + j * b[1]; if (Math.hypot(x, y) < lim) f(x, y); } };
+        const m = ctx.getTransform(), scale = Math.min(6, Math.hypot(m.a, m.b)), built = `${scale.toFixed(2)}/${s.a.toFixed(3)}/${s.lw.toFixed(3)}`;
+        if (s.built !== built) { s.built = built; s.tiles = [VI, CO].map((c) => this.tile(scale, s.a, s.lw, c)); }
+        const hex = (r) => { ctx.beginPath(); for (let k = 0; k < 6; k++) { const a = k * Math.PI / 3; k ? ctx.lineTo(r * Math.cos(a), r * Math.sin(a)) : ctx.moveTo(r, 0); } ctx.closePath(); };
         ctx.save(); ctx.translate(CX, CYc);
         hex(R); ctx.fillStyle = 'rgba(180,140,255,.05)'; ctx.fill(); ctx.strokeStyle = rgba(VI, .45); ctx.lineWidth = .8; ctx.stroke();
-        ctx.save(); hex(R); ctx.clip(); ctx.globalAlpha = .8; ctx.drawImage(s.layers[0], -D / 2, -D / 2, D, D); ctx.globalAlpha = 1;
-        ctx.rotate(rad); hex(RT); ctx.clip(); ctx.fillStyle = 'rgba(255,111,125,.05)'; ctx.fill();
-        ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = .8; ctx.drawImage(s.layers[1], -D / 2, -D / 2, D, D); ctx.globalAlpha = 1;
-        // where the two honeycombs are in step, hexagon over hexagon: the centre of a moiré cell
-        ctx.rotate(-rad); if (per > 9) spots(v, R + per, (x, y) => glow(ctx, x, y, per * .5, WH, (s.poster ? .5 : .3) * clamp((per - 9) / 8)));
-        ctx.restore();
+        const lay = (q, r) => { const p = ctx.createPattern(q.cv, 'repeat'); if (p.setTransform) p.setTransform(new DOMMatrix().scale(q.w / q.cv.width, q.h / q.cv.height)); hex(r); ctx.fillStyle = p; ctx.fill(); };
+        lay(s.tiles[0], R);
+        // the smaller lattice is the same honeycomb, shrunk and turned; it is drawn over the other, not added to it, so that the flake is darker where bonds cover bonds
+        ctx.save(); ctx.rotate(rad); ctx.scale(ratio, ratio); lay(s.tiles[1], RT / ratio); ctx.restore();
         ctx.rotate(rad); hex(RT); ctx.strokeStyle = rgba(CO, inView || s.grab === 'view' ? .95 : .55); ctx.lineWidth = .8; ctx.stroke(); ctx.rotate(-rad);
-        // the rings: where the cells of the period asked for would sit
-        if (!sweeping) {
-          const lim = Math.min(RT * .866 - ring - 1, 2.1 * tper); // (two shells of rings are enough to judge by)
-          ctx.strokeStyle = rgba(GD, .95); ctx.lineWidth = 1.1; spots(tv, lim, (x, y) => { ctx.beginPath(); ctx.arc(x, y, ring, 0, TAU); ctx.stroke(); });
-          if (s.done) { ctx.strokeStyle = rgba(CY, .95); ctx.lineWidth = 1.4; spots(v, lim + ring, (x, y) => { ctx.beginPath(); ctx.arc(x, y, 2.2, 0, TAU); ctx.stroke(); }); }
-        }
+        // one period, from the cell at the centre to its neighbour
+        const mark = (x0, y0, x1, y1) => { seg(ctx, x0, y0, x1, y1, GD, .95, 1.1); [[x0, y0], [x1, y1]].forEach(([x, y]) => { ctx.beginPath(); ctx.arc(x, y, 1.9, 0, TAU); ctx.fillStyle = rgba(GD, 1); ctx.fill(); ctx.strokeStyle = rgba(INK, .8); ctx.lineWidth = .6; ctx.stroke(); }); };
+        if (v && per > 7 && per < RT * .866) mark(0, 0, v[0][0], v[0][1]);
         ctx.restore();
-        // the task and the dial
-        const rx = 190;
-        text(ctx, 'moiré period wanted', rx, 35, { s: 7, a: .6 });
-        text(ctx, `${tnm.toFixed(1)} nm`, rx, 52, { s: 15, w: 700, mono: true, c: GD, a: 1 });
-        ctx.beginPath(); ctx.arc(rx + 3.5, 63, 3, 0, TAU); ctx.strokeStyle = rgba(GD, .95); ctx.lineWidth = 1; ctx.stroke(); text(ctx, 'where its cells would sit', rx + 11, 65.5, { s: 6.5, a: .55 });
-        seg(ctx, rx, 75, rx + 7, 75, VI, 1, 1.4); text(ctx, 'WSe₂', rx + 11, 77.5, { s: 6.5, a: .55 }); seg(ctx, rx + 36, 75, rx + 43, 75, CO, 1, 1.4); text(ctx, 'WS₂, twisted', rx + 47, 77.5, { s: 6.5, a: .55 });
-        const bar = 5 / NM; seg(ctx, rx, 88, rx + bar, 88, WH, .7, 1.2); seg(ctx, rx, 86, rx, 90, WH, .7, 1); seg(ctx, rx + bar, 86, rx + bar, 90, WH, .7, 1); text(ctx, '5 nm', rx + bar + 5, 90.3, { s: 6.5, a: .6 });
-        text(ctx, 'twist', rx, 106, { s: 7, a: .6 }); text(ctx, `${s.th.toFixed(2)}°`, S1, 106, { s: 9, w: 700, al: 'right', mono: true, a: 1 });
-        seg(ctx, S0, SY, S1, SY, WH, .22, 2); [0, 2, 4, 6, 8].forEach((d) => { seg(ctx, SX(d), SY - 3, SX(d), SY + 3, WH, .3); text(ctx, `${d}°`, SX(d), SY + 11, { s: 6, al: 'center', a: .4 }); });
-        const hot = s.grab === 'dial' || onDial;
-        ctx.beginPath(); ctx.arc(SX(s.th), SY, hot ? 6 : 5, 0, TAU); ctx.fillStyle = rgba(CO, 1); ctx.fill(); ctx.strokeStyle = rgba(WH, .9); ctx.lineWidth = 1; ctx.stroke();
-        button(s, ctx, 246, 135, 60, 18, 'LOCK', CY);
+        // the reading
+        mark(S0 + 2, 11.5, S0 + 12, 11.5); text(ctx, 'moiré period', S0 + 18, 14, { s: 7, a: .6 });
+        text(ctx, cells > 999 ? '∞' : `${cells.toFixed(cells < 100 ? 1 : 0)} a`, S0, 33, { s: 15, w: 700, mono: true, c: GD, a: 1 });
+        if (nm < 1000) text(ctx, `${nm.toFixed(nm < 100 ? 1 : 0)} nm`, S1, 33, { s: 9.5, w: 600, al: 'right', mono: true, a: .95 });
+        text(ctx, pair ? pair[1] : 'with a = 0.33 nm', S1, 43, { s: 6.5, al: 'right', a: .55 }); text(ctx, 'a: lattice constant', S0, 43, { s: 6.5, a: .4 });
+        // the dials
+        SL.forEach((q, i) => {
+          const y = TY(i), x = S0 + clamp(q.get(s[q.k])) * (S1 - S0), hot = s.grab === q.k || (!s.grab && over === q.k);
+          text(ctx, q.label, S0, y - 7, { s: 7, a: .6 }); text(ctx, q.fmt(s[q.k]), S1, y - 7, { s: 8, w: 700, al: 'right', mono: true, a: 1 });
+          seg(ctx, S0, y, S1, y, WH, .22, 2); seg(ctx, S0, y, x, y, q.c, .55, 2);
+          if (q.k === 'mis') PAIRS.forEach((p) => seg(ctx, S0 + q.get(p[0]) * (S1 - S0), y - 3.5, S0 + q.get(p[0]) * (S1 - S0), y + 3.5, WH, .45));
+          ctx.beginPath(); ctx.arc(x, y, hot ? 6 : 5, 0, TAU); ctx.fillStyle = rgba(q.c === WH ? '200,210,220' : q.c, 1); ctx.fill(); ctx.strokeStyle = rgba(WH, .9); ctx.lineWidth = 1; ctx.stroke();
+        });
+        seg(ctx, S0, 148, S0 + 7, 148, VI, 1, 1.4); text(ctx, 'bottom', S0 + 10, 150.3, { s: 6.5, a: .55 }); seg(ctx, S0 + 38, 148, S0 + 45, 148, CO, 1, 1.4); text(ctx, 'top', S0 + 48, 150.3, { s: 6.5, a: .55 });
+        button(s, ctx, 246, 140, 60, 16, 'REPLAY', CY);
       },
     },
 
