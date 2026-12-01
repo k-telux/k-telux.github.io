@@ -858,17 +858,23 @@
       + '<p class="bench-physics"></p><p class="bench-turn">Turn your phone sideways for a larger bench.</p>';
     document.body.append(d);
     const canvas = d.querySelector('canvas'), ctx = canvas.getContext('2d'), stat = d.querySelector('.bench-stat');
-    let s = null, k = 1, dpr = 1, raf = 0, last = 0, shown = null;
+    let s = null, k = 1, dpr = 1, raf = 0, last = 0, shown = null, held = false, opens = 0, grow = null;
     // (layout width, not the rectangle on screen: the bench is scaled while it opens)
-    const size = () => { const w = canvas.clientWidth; if (!w) return; dpr = Math.min(2, devicePixelRatio || 1); k = w / W; canvas.width = Math.round(w * dpr); canvas.height = Math.round(w / 2 * dpr); };
+    const size = () => {
+      const w = canvas.clientWidth; if (!w) return false;
+      dpr = Math.min(2, devicePixelRatio || 1); k = w / W;
+      const cw = Math.round(w * dpr), ch = Math.round(w / 2 * dpr); if (canvas.width === cw && canvas.height === ch) return false;
+      canvas.width = cw; canvas.height = ch; return true; // (setting the size wipes the picture)
+    };
+    // `held`: the bench is still growing, and shows one still frame until it has arrived
     const frame = (now) => {
       raf = 0; if (!d.open || !s) return;
       const dt = clamp((now - last) / 1000 || 0, 0, .05); last = now; s.t += dt;
       try { paint(s, ctx, k, dpr, 0, 0, dt); } catch (err) { console.error(err); return; }
       if (s.stat !== shown) stat.textContent = shown = s.stat;
-      if (!document.hidden) raf = requestAnimationFrame(frame);
+      if (!document.hidden && !held) raf = requestAnimationFrame(frame);
     };
-    const wake = () => { if (!raf && d.open) { last = performance.now(); raf = requestAnimationFrame(frame); } };
+    const wake = () => { if (!raf && d.open && !held) { last = performance.now(); raf = requestAnimationFrame(frame); } };
     const pos = (e) => { const r = canvas.getBoundingClientRect(); s.x = (e.clientX - r.left) / r.width * W; s.y = (e.clientY - r.top) / r.height * H; };
     canvas.addEventListener('pointermove', (e) => { if (!s) return; pos(e); s.inside = true; });
     canvas.addEventListener('pointerdown', (e) => {
@@ -885,12 +891,12 @@
     d.addEventListener('keyup', (e) => { if (e.code === 'Space' && s) s.key = false; });
     addEventListener('blur', () => { if (s) { s.key = false; s.down = false; } });
     document.addEventListener('visibilitychange', wake);
-    new ResizeObserver(() => { size(); wake(); }).observe(canvas);
+    new ResizeObserver(() => { const wiped = size(); if (held) { if (wiped) frame(last); } else wake(); }).observe(canvas);
     d.addEventListener('click', (e) => { // a click on the backdrop closes
       const r = d.getBoundingClientRect();
       if (e.target === d && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom)) d.close();
     });
-    d.addEventListener('close', () => { if (d.open) return; cancelAnimationFrame(raf); raf = 0; s = d.state = null; document.body.classList.remove('dialog-open'); }); // (the event is late: the bench may already be open again)
+    d.addEventListener('close', () => { if (d.open) return; cancelAnimationFrame(raf); raf = 0; held = false; s = d.state = null; document.body.classList.remove('dialog-open'); }); // (the event is late: the bench may already be open again)
     return {
       open(p) {
         const game = p.game, card = p.thumb.closest('.project-item, .horizon-research-card');
@@ -899,13 +905,23 @@
         canvas.setAttribute('aria-label', `${game.title}, a game played with the pointer. ${game.how}`);
         s = d.state = fresh(game, false); shown = null; // d.state: the running game, for the console and the tests
         try { game.init(s); } catch (err) { console.error(err); s = null; return; }
+        // the page keeps the width its scrollbar took, so nothing behind the bench moves when scrolling is locked
+        document.documentElement.style.setProperty('--scrollbar', `${Math.max(0, innerWidth - document.documentElement.clientWidth)}px`);
+        const run = ++opens; held = false; if (grow) { grow.cancel(); grow = null; }
         d.showModal(); document.body.classList.add('dialog-open'); canvas.focus({ preventScroll: true });
-        size(); wake();
-        if (still.matches || !d.animate) return;
-        // the bench grows out of the card's own picture
+        size();
+        if (still.matches || !d.animate) { wake(); return; }
+        // The bench grows out of the card's own picture. It carries one still frame while it travels, and the game
+        // starts when it has arrived: the browser then has only a finished picture to move, which stays smooth on
+        // a machine that draws without a graphics card.
+        held = true; last = performance.now(); frame(last);
         const from = p.thumb.getBoundingClientRect(), to = canvas.getBoundingClientRect(), box = d.getBoundingClientRect();
         d.style.transformOrigin = `${to.left - box.left}px ${to.top - box.top}px`;
-        d.animate([{ transform: `translate(${from.left - to.left}px, ${from.top - to.top}px) scale(${from.width / to.width})`, opacity: .2 }, { transform: 'none', opacity: 1 }], { duration: 460, easing: 'cubic-bezier(.16,1,.3,1)' });
+        const g = grow = d.animate([{ transform: `translate(${from.left - to.left}px, ${from.top - to.top}px) scale(${from.width / to.width})`, opacity: 0 }, { opacity: 1, offset: .45 }, { transform: 'none', opacity: 1 }], { duration: 400, easing: 'cubic-bezier(.2,.75,.25,1)' });
+        const arrive = () => { if (run !== opens || !held) return; held = false; wake(); };
+        // (the first picture of the bench is the costly one: the journey starts once it is on screen)
+        g.pause(); requestAnimationFrame(() => requestAnimationFrame(() => { if (run === opens) g.play(); }));
+        g.finished.then(arrive, arrive); setTimeout(arrive, 1200);
       },
     };
   };

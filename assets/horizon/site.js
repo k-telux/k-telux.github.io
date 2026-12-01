@@ -110,6 +110,7 @@
         if (canFly()) preview.animate([{ opacity: 0, transform: `translateX(${direction * 28}px)` }, { opacity: 1, transform: 'none' }], { duration: 380, easing: 'cubic-bezier(.16,1,.3,1)' });
         return;
       }
+      document.documentElement.style.setProperty('--scrollbar', `${Math.max(0, innerWidth - document.documentElement.clientWidth)}px`); // the page keeps its width while scrolling is locked
       dialog.showModal();
       document.body.classList.add('dialog-open');
       if (shown && canFly()) {
