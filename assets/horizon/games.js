@@ -163,14 +163,14 @@
       },
     },
 
-    /* ---------- moire: twist one lattice on another until the beat pattern has the period asked for ---------- */
+    /* ---------- moire: twist one honeycomb flake on another until the beat pattern has the period asked for ---------- */
     moire: {
       title: 'Dial the moiré',
-      how: 'Drag the picture or the dial to twist the top layer. Bring the bright spots into the rings, then press Lock.',
-      physics: 'WS₂ is 4% smaller than WSe₂, so the two lattices drift in and out of step like two close notes. The beat is the moiré pattern, and each bright spot is a trap that holds an exciton. One degree of twist changes its period by about a nanometre, which is why the angle is set so carefully when a bilayer is stacked; even perfectly aligned, the mismatch caps the period near 8 nm.',
-      A: 2.6, RATIO: .3153 / .3282, NM: .3282 / 2.6, CX: 84, CY: 80, R: 68, MAX: 6, // lattice constant in drawing units; nm per unit
-      init(s) { s.streak = 0; s.th = 0; this.round(s); },
-      demo(s) { s.target = 2.9; s.th = 2.2; },
+      how: 'Drag the flake or the dial to twist the top layer. Bring the bright moiré spots into the rings, then press Lock.',
+      physics: 'WS₂ is 4% smaller than WSe₂, so the two honeycombs drift in and out of step like two close notes. The beat is the moiré pattern, and each of its cells is a trap that holds an exciton. One degree of twist changes the period by about a nanometre, which is why the angle is set so carefully when a bilayer is stacked; even perfectly aligned, the mismatch caps the period near 8 nm.',
+      A: 2.4, RATIO: .3153 / .3282, NM: .3282 / 2.4, CX: 82, CY: 80, R: 78, RT: 70, MAX: 8, SWEEP: 2.6, // lattice constant in drawing units; nm per unit
+      init(s) { s.streak = 0; s.th = 30; s.intro = 0; this.round(s); },
+      demo(s) { s.intro = this.SWEEP; s.target = 3.1; s.th = 2.3; },
       // The two vectors of the moiré lattice at a twist of `deg`: the points where the lattices fall back into step.
       // A point r of the top layer sits over M⁻¹r of the bottom one, so they agree again where (1 − M⁻¹) r is a lattice vector.
       vectors(deg) {
@@ -179,128 +179,137 @@
         return [inv(this.A, 0), inv(this.A / 2, this.A * .866)];
       },
       shell(v) { const [a, b] = v; return [a, b, [b[0] - a[0], b[1] - a[1]], [-a[0], -a[1]], [-b[0], -b[1]], [a[0] - b[0], a[1] - b[1]]]; },
-      round(s) {
-        let t; do { t = 1.2 + 4.2 * Math.random(); } while (Math.abs(t - s.th) < 1.2);
-        s.target = t; s.grab = null; s.done = false;
-      },
-      // one layer, drawn once at the size of the screen and turned as a picture from then on
+      round(s) { let t; do { t = 1.5 + 5 * Math.random(); } while (Math.abs(t - Math.min(s.th, this.MAX)) < 1.2 && s.intro >= this.SWEEP); s.target = t; s.grab = null; s.done = false; },
+      // one honeycomb, drawn once at the size of the screen and turned as a picture from then on
       layer(scale, a, c) {
         const D = this.R * 2 + 4, cv = document.createElement('canvas'); cv.width = cv.height = Math.ceil(D * scale);
-        const g = cv.getContext('2d'), h = a * .866, m = D / 2, nj = Math.ceil(m / h), ni = Math.ceil(m / a) + 1, r = Math.max(a * .27, .55 / scale);
-        g.scale(scale, scale); g.fillStyle = rgba(c, .95); g.beginPath();
-        for (let j = -nj; j <= nj; j++) for (let i = -ni; i <= ni; i++) { const x = m + (i + (j & 1) * .5) * a, y = m + j * h; g.moveTo(x + r, y); g.arc(x, y, r, 0, TAU); }
-        g.fill(); return cv;
+        const g = cv.getContext('2d'), h = a * .866, m = D / 2, nj = Math.ceil(m / h) + 1, ni = Math.ceil(m / a) + 1, r = a / Math.sqrt(3);
+        const vx = [0, 1, 2, 3].map((k) => r * Math.cos(Math.PI / 6 + k * Math.PI / 3)), vy = [0, 1, 2, 3].map((k) => -r * Math.sin(Math.PI / 6 + k * Math.PI / 3));
+        g.scale(scale, scale); g.strokeStyle = rgba(c, .9); g.lineWidth = Math.max(a * .13, .8 / scale); g.lineJoin = 'round'; g.beginPath();
+        // three sides of every hexagon are all the bonds, each once
+        for (let j = -nj; j <= nj; j++) for (let i = -ni; i <= ni; i++) { const x = m + (i + (j & 1) * .5) * a, y = m + j * h; g.moveTo(x + vx[0], y + vy[0]); for (let k = 1; k < 4; k++) g.lineTo(x + vx[k], y + vy[k]); }
+        g.stroke(); return cv;
       },
-      draw(s, ctx) {
-        const { A, CX, CY: CYc, R, MAX, NM } = this, S0 = 190, S1 = 306, SY = 120, SX = (d) => S0 + d / MAX * (S1 - S0);
-        const inView = s.inside && Math.hypot(s.x - CX, s.y - CYc) < R, onDial = s.inside && Math.abs(s.y - SY) < 9 && s.x > S0 - 8 && s.x < S1 + 8;
+      draw(s, ctx, dt) {
+        const { A, CX, CY: CYc, R, RT, MAX, NM, SWEEP } = this, S0 = 190, S1 = 306, SY = 120, SX = (d) => S0 + clamp(d / MAX) * (S1 - S0);
+        const inView = s.inside && Math.hypot(s.x - CX, s.y - CYc) < RT, onDial = s.inside && Math.abs(s.y - SY) < 9 && s.x > S0 - 8 && s.x < S1 + 8;
+        // the flake is laid down at 30° and turned into register: the pattern grows out of nothing on the way
+        const sweeping = s.intro < SWEEP;
+        if (sweeping) { s.intro += dt; s.th = 30 * (1 - clamp(s.intro / SWEEP)) ** 3; if (s.pressed) { s.intro = SWEEP; s.th = Math.min(s.th, MAX); } }
         if (s.pressed && !s.done) { s.grab = onDial ? 'dial' : inView ? 'view' : null; s.px = s.x; }
         if (!s.down) s.grab = null;
         if (s.grab === 'dial') s.th = clamp((s.x - S0) / (S1 - S0)) * MAX;
-        if (s.grab === 'view') { s.th = clamp(s.th + (s.x - s.px) * .03, 0, MAX); s.px = s.x; } // geared down: the picture is the fine control
+        if (s.grab === 'view') { s.th = clamp(s.th + (s.x - s.px) * .03, 0, MAX); s.px = s.x; } // geared down: the flake is the fine control
         const v = this.vectors(s.th), tv = this.vectors(s.target), per = Math.hypot(v[0][0], v[0][1]), tper = Math.hypot(tv[0][0], tv[0][1]), ring = .1 * tper;
-        const nm = per * NM, tnm = tper * NM;
-        const lock = !s.done && inBox(s, 246, 135, 60, 18);
+        const nm = per * NM, tnm = tper * NM, rad = s.th * Math.PI / 180;
+        const lock = !s.done && !sweeping && inBox(s, 246, 135, 60, 18);
         if (s.pressed && lock) {
           const want = this.shell(tv), off = Math.max(...v.map((p) => Math.min(...want.map((q) => Math.hypot(p[0] - q[0], p[1] - q[1])))));
           const dens = 2 / (Math.sqrt(3) * nm * nm) * 100; // one exciton per cell, in 10¹² cm⁻²
           s.done = true;
-          if (off <= ring) { s.streak++; burst(s, CX, CYc, 26, CY); say(s, `✓ ${nm.toFixed(1)} nm  ·  one exciton per trap is ${dens.toFixed(1)} × 10¹² cm⁻²`, CY, 3, () => this.round(s)); }
+          if (off <= ring) { s.streak++; burst(s, CX, CYc, 26, CY); say(s, `✓ ${nm.toFixed(1)} nm  ·  one exciton per cell is ${dens.toFixed(1)} × 10¹² cm⁻²`, CY, 3, () => this.round(s)); }
           else { s.streak = 0; say(s, `✗ ${nm.toFixed(1)} nm  ·  ${tnm.toFixed(1)} nm takes a twist of ${s.target.toFixed(1)}°`, CO, 3, () => this.round(s)); }
         }
         s.stat = `streak ${s.streak}`;
-        // the two layers
+        // the two flakes
         const m = ctx.getTransform(), scale = Math.min(6, Math.hypot(m.a, m.b));
         if (!s.layers || Math.abs(scale - s.scale) > .01) { s.scale = scale; s.layers = [this.layer(scale, A, VI), this.layer(scale, A * this.RATIO, CO)]; }
-        const D = R * 2 + 4;
-        ctx.save(); ctx.beginPath(); ctx.arc(CX, CYc, R, 0, TAU); ctx.clip();
-        ctx.fillStyle = 'rgba(255,255,255,.035)'; ctx.fillRect(CX - R, CYc - R, 2 * R, 2 * R);
-        ctx.globalCompositeOperation = 'lighter';
-        ctx.drawImage(s.layers[0], CX - D / 2, CYc - D / 2, D, D);
-        ctx.translate(CX, CYc); ctx.rotate(s.th * Math.PI / 180); ctx.drawImage(s.layers[1], -D / 2, -D / 2, D, D); ctx.rotate(-s.th * Math.PI / 180);
-        // where the lattices are in step the atoms sit on top of each other: the bright spots
-        const spots = (vec, f) => { const [a, b] = vec, n = Math.ceil((R + 12) / (Math.hypot(a[0], a[1]) * .866)) + 1; for (let i = -n; i <= n; i++) for (let j = -n; j <= n; j++) { const x = i * a[0] + j * b[0], y = i * a[1] + j * b[1]; if (Math.hypot(x, y) < R + 12) f(x, y); } };
-        spots(v, (x, y) => glow(ctx, x, y, per * .52, WH, s.poster ? .5 : .38));
-        ctx.globalCompositeOperation = 'source-over';
-        // the rings: where the spots of the period asked for would be
-        ctx.strokeStyle = rgba(GD, .95); ctx.lineWidth = 1.1;
-        spots(tv, (x, y) => { if (Math.hypot(x, y) > R - ring) return; ctx.beginPath(); ctx.arc(x, y, ring, 0, TAU); ctx.stroke(); });
-        if (s.done) { ctx.strokeStyle = rgba(CY, .95); ctx.lineWidth = 1.4; spots(v, (x, y) => { ctx.beginPath(); ctx.arc(x, y, 2.2, 0, TAU); ctx.stroke(); }); }
+        const D = R * 2 + 4, hex = (r) => { ctx.beginPath(); for (let k = 0; k < 6; k++) { const a = k * Math.PI / 3; k ? ctx.lineTo(r * Math.cos(a), r * Math.sin(a)) : ctx.moveTo(r, 0); } ctx.closePath(); };
+        const spots = (vec, lim, f) => { const [a, b] = vec, n = Math.ceil(lim / (Math.hypot(a[0], a[1]) * .866)) + 1; for (let i = -n; i <= n; i++) for (let j = -n; j <= n; j++) { const x = i * a[0] + j * b[0], y = i * a[1] + j * b[1]; if (Math.hypot(x, y) < lim) f(x, y); } };
+        ctx.save(); ctx.translate(CX, CYc);
+        hex(R); ctx.fillStyle = 'rgba(180,140,255,.05)'; ctx.fill(); ctx.strokeStyle = rgba(VI, .45); ctx.lineWidth = .8; ctx.stroke();
+        ctx.save(); hex(R); ctx.clip(); ctx.globalAlpha = .8; ctx.drawImage(s.layers[0], -D / 2, -D / 2, D, D); ctx.globalAlpha = 1;
+        ctx.rotate(rad); hex(RT); ctx.clip(); ctx.fillStyle = 'rgba(255,111,125,.05)'; ctx.fill();
+        ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = .8; ctx.drawImage(s.layers[1], -D / 2, -D / 2, D, D); ctx.globalAlpha = 1;
+        // where the two honeycombs are in step, hexagon over hexagon: the centre of a moiré cell
+        ctx.rotate(-rad); if (per > 9) spots(v, R + per, (x, y) => glow(ctx, x, y, per * .5, WH, (s.poster ? .5 : .3) * clamp((per - 9) / 8)));
         ctx.restore();
-        ctx.beginPath(); ctx.arc(CX, CYc, R, 0, TAU); ctx.strokeStyle = rgba(WH, inView || s.grab === 'view' ? .5 : .22); ctx.lineWidth = 1; ctx.stroke();
-        // scale bar
-        const bar = 5 / NM; seg(ctx, CX - bar / 2, 154, CX + bar / 2, 154, WH, .7, 1.2); text(ctx, '5 nm', CX + bar / 2 + 5, 156.3, { s: 6.5, a: .6 });
+        ctx.rotate(rad); hex(RT); ctx.strokeStyle = rgba(CO, inView || s.grab === 'view' ? .95 : .55); ctx.lineWidth = .8; ctx.stroke(); ctx.rotate(-rad);
+        // the rings: where the cells of the period asked for would sit
+        if (!sweeping) {
+          const lim = Math.min(RT * .866 - ring - 1, 2.1 * tper); // (two shells of rings are enough to judge by)
+          ctx.strokeStyle = rgba(GD, .95); ctx.lineWidth = 1.1; spots(tv, lim, (x, y) => { ctx.beginPath(); ctx.arc(x, y, ring, 0, TAU); ctx.stroke(); });
+          if (s.done) { ctx.strokeStyle = rgba(CY, .95); ctx.lineWidth = 1.4; spots(v, lim + ring, (x, y) => { ctx.beginPath(); ctx.arc(x, y, 2.2, 0, TAU); ctx.stroke(); }); }
+        }
+        ctx.restore();
         // the task and the dial
         const rx = 190;
         text(ctx, 'moiré period wanted', rx, 35, { s: 7, a: .6 });
         text(ctx, `${tnm.toFixed(1)} nm`, rx, 52, { s: 15, w: 700, mono: true, c: GD, a: 1 });
-        ctx.beginPath(); ctx.arc(rx + 3.5, 65, 3, 0, TAU); ctx.strokeStyle = rgba(GD, .95); ctx.lineWidth = 1; ctx.stroke(); text(ctx, 'where its spots would be', rx + 11, 67.5, { s: 6.5, a: .55 });
-        ctx.beginPath(); ctx.arc(rx + 3.5, 78, 2.2, 0, TAU); ctx.fillStyle = rgba(VI, 1); ctx.fill(); text(ctx, 'WSe₂, fixed', rx + 11, 80.5, { s: 6.5, a: .55 });
-        ctx.beginPath(); ctx.arc(rx + 69.5, 78, 2.2, 0, TAU); ctx.fillStyle = rgba(CO, 1); ctx.fill(); text(ctx, 'WS₂, twisted', rx + 77, 80.5, { s: 6.5, a: .55 });
-        text(ctx, 'twist', rx, 105, { s: 7, a: .6 }); text(ctx, `${s.th.toFixed(2)}°`, S1, 105, { s: 9, w: 700, al: 'right', mono: true, a: 1 });
-        seg(ctx, S0, SY, S1, SY, WH, .22, 2); [0, 2, 4, 6].forEach((d) => { seg(ctx, SX(d), SY - 3, SX(d), SY + 3, WH, .3); text(ctx, `${d}°`, SX(d), SY + 11, { s: 6, al: 'center', a: .4 }); });
+        ctx.beginPath(); ctx.arc(rx + 3.5, 63, 3, 0, TAU); ctx.strokeStyle = rgba(GD, .95); ctx.lineWidth = 1; ctx.stroke(); text(ctx, 'where its cells would sit', rx + 11, 65.5, { s: 6.5, a: .55 });
+        seg(ctx, rx, 75, rx + 7, 75, VI, 1, 1.4); text(ctx, 'WSe₂', rx + 11, 77.5, { s: 6.5, a: .55 }); seg(ctx, rx + 36, 75, rx + 43, 75, CO, 1, 1.4); text(ctx, 'WS₂, twisted', rx + 47, 77.5, { s: 6.5, a: .55 });
+        const bar = 5 / NM; seg(ctx, rx, 88, rx + bar, 88, WH, .7, 1.2); seg(ctx, rx, 86, rx, 90, WH, .7, 1); seg(ctx, rx + bar, 86, rx + bar, 90, WH, .7, 1); text(ctx, '5 nm', rx + bar + 5, 90.3, { s: 6.5, a: .6 });
+        text(ctx, 'twist', rx, 106, { s: 7, a: .6 }); text(ctx, `${s.th.toFixed(2)}°`, S1, 106, { s: 9, w: 700, al: 'right', mono: true, a: 1 });
+        seg(ctx, S0, SY, S1, SY, WH, .22, 2); [0, 2, 4, 6, 8].forEach((d) => { seg(ctx, SX(d), SY - 3, SX(d), SY + 3, WH, .3); text(ctx, `${d}°`, SX(d), SY + 11, { s: 6, al: 'center', a: .4 }); });
         const hot = s.grab === 'dial' || onDial;
         ctx.beginPath(); ctx.arc(SX(s.th), SY, hot ? 6 : 5, 0, TAU); ctx.fillStyle = rgba(CO, 1); ctx.fill(); ctx.strokeStyle = rgba(WH, .9); ctx.lineWidth = 1; ctx.stroke();
         button(s, ctx, 246, 135, 60, 18, 'LOCK', CY);
       },
     },
 
-    /* ---------- stack: put six flakes in the order that makes a working dual-gated heterobilayer ---------- */
-    stack: {
-      title: 'Build the stack',
-      how: 'Click one layer, then another, to swap them. Rebuild the device until all three checks pass.',
-      physics: 'A dual-gated heterobilayer. WSe₂ must touch WS₂ for the electron and the hole to sit in different layers; graphite must never touch a semiconductor, or it shorts the gate and quenches the light; and a gate on each side sets field and doping independently.',
-      KIND: { gr: { name: 'graphite', c: WH }, bn: { name: 'hBN', c: CY }, wse: { name: 'WSe₂', c: VI }, ws: { name: 'WS₂', c: CO } },
-      init(s) { this.round(s); },
-      check(o) {
-        const T = (k) => k === 'wse' || k === 'ws', a = o.indexOf('wse'), b = o.indexOf('ws'), top = Math.min(a, b), bot = Math.max(a, b);
-        const pair = bot - top === 1, clean = !o.some((k, i) => k === 'gr' && (T(o[i - 1]) || T(o[i + 1]))), gates = o.slice(0, top).includes('gr') && o.slice(bot + 1).includes('gr');
-        return { pair, clean, gates, ok: pair && clean && gates };
-      },
-      round(s) {
-        let o; do { o = ['gr', 'bn', 'wse', 'ws', 'bn', 'gr'].sort(() => Math.random() - .5); } while (this.check(o).ok || this.check(o).pair);
-        s.layers = o.map((k, i) => ({ k, y: 28 + i * 19 })); s.sel = -1; s.swaps = 0; s.done = false; s.live = 0;
-      },
+    /* ---------- polaron: fill the sample with a Bose medium and watch one exciton line become two polarons ---------- */
+    polaron: {
+      title: 'Dress the exciton',
+      how: 'Drag the pump dial to fill the sample with bath excitons. Bring the attractive polaron onto the marker, then press Lock. Within 1 meV counts.',
+      physics: 'A probe exciton can bind a particle of the medium around it into a pair that lies lower in energy (18 meV here). In a dense medium the free exciton and the pair mix, as any two coupled levels do: the line splits into an attractive polaron that sinks and brightens, and a repulsive polaron that rises and fades. The coupling grows as the square root of the density.',
+      EB: 18, OM: 20, NMAX: 140, LIFE: .55, E0: -36, E1: 18, BOX: [10, 18, 140, 124],
+      init(s) { s.streak = 0; s.pump = 0; s.bath = []; s.n = 0; s.cloud = 0; this.round(s); },
+      demo(s) { s.pump = .55; s.n = .55 * this.NMAX; s.cloud = 9; s.target = -27.5; const [x, y, w, h] = this.BOX; for (let i = 0; i < s.n; i++) { const near = i < 11, r = 7 + 9 * Math.random(), an = TAU * Math.random(); s.bath.push({ x: near ? x + w / 2 + r * Math.cos(an) : x + w * Math.random(), y: near ? y + h / 2 + r * Math.sin(an) : y + h * Math.random(), age: 1 }); } },
+      // two coupled levels: the free exciton at 0 and the bound pair at −EB, mixed by g√n
+      levels(n) { const om2 = this.OM ** 2 * clamp(n / this.NMAX, 0, 1.6), h = this.EB / 2, r = Math.sqrt(h * h + om2); return { a: -h - r, r: -h + r, za: .5 * (1 - h / r), zr: .5 * (1 + h / r) }; },
+      round(s) { let f; do { f = .15 + .8 * Math.random(); } while (Math.abs(f - s.pump) < .2); s.target = this.levels(f * this.NMAX).a; s.done = false; s.grab = false; },
       draw(s, ctx, dt) {
-        const L = s.layers, X0 = 26, WD = 138, SH = 15, slot = (i) => 28 + i * 19, r = this.check(L.map((l) => l.k));
-        let hot = -1; if (s.inside && s.x > X0 - 4 && s.x < X0 + WD + 12) L.forEach((l, i) => { if (s.y >= slot(i) - 2 && s.y < slot(i) + 17) hot = i; });
-        if (s.pressed && hot >= 0 && !s.done) {
-          if (s.sel < 0) s.sel = hot; else if (s.sel === hot) s.sel = -1;
-          else { [L[s.sel], L[hot]] = [L[hot], L[s.sel]]; s.swaps++; s.sel = -1; }
+        const { NMAX, LIFE, E0, E1 } = this, [bx, by, bw, bh] = this.BOX, cx = bx + bw / 2, cy = by + bh / 2, S0 = 176, S1 = 306, SY = 122;
+        const onDial = s.inside && Math.abs(s.y - SY) < 9 && s.x > S0 - 8 && s.x < S1 + 8;
+        if (s.pressed && !s.done && onDial) s.grab = true;
+        if (!s.down) s.grab = false;
+        if (s.grab) s.pump = clamp((s.x - S0) / (S1 - S0));
+        // the bath: excitons arrive with the pump, live for a moment, and drift toward the probe that attracts them
+        if (!s.poster) {
+          let born = s.pump * NMAX / LIFE * dt; born = Math.floor(born) + (Math.random() < born % 1 ? 1 : 0);
+          for (let i = 0; i < born; i++) s.bath.push({ x: bx + bw * Math.random(), y: by + bh * Math.random(), age: 0 });
+          let near = 0;
+          for (let i = s.bath.length - 1; i >= 0; i--) {
+            const p = s.bath[i]; p.age += dt; if (Math.random() < dt / LIFE) { s.bath.splice(i, 1); continue; }
+            const dx = cx - p.x, dy = cy - p.y, r = Math.hypot(dx, dy) || 1, pull = r < 6 ? -40 : 100 * Math.exp(-((r / 30) ** 2));
+            p.x = clamp(p.x + (dx / r * pull) * dt + gauss() * Math.sqrt(2 * 18 * dt), bx + 2, bx + bw - 2); p.y = clamp(p.y + (dy / r * pull) * dt + gauss() * Math.sqrt(2 * 18 * dt), by + 2, by + bh - 2);
+            if (r < 15) near++;
+          }
+          s.n += (s.bath.length - s.n) * Math.min(1, dt / .9); s.cloud += (near - s.cloud) * Math.min(1, dt / .3); // (the spectrometer integrates for a moment)
         }
-        const now = this.check(L.map((l) => l.k));
-        if (!s.done && now.ok) { s.done = true; burst(s, X0 + WD / 2, 76, 28, CY); say(s, `device works ✓  ${s.swaps} swaps`, CY, 3, () => this.round(s)); }
-        s.live = lerp(s.live, now.ok ? 1 : 0, Math.min(1, dt * 4));
-        s.stat = `swaps ${s.swaps}`;
-        // the stack, top layer first
-        L.forEach((l, i) => {
-          l.y = lerp(l.y, slot(i), Math.min(1, dt * 14));
-          const kd = this.KIND[l.k], sel = s.sel === i, on = hot === i && !s.done, x = X0;
-          rrect(ctx, x, l.y, WD, SH, 3); ctx.fillStyle = rgba(kd.c, l.k === 'gr' ? (sel ? .3 : .14) : (sel ? .5 : .28)); ctx.fill(); ctx.strokeStyle = rgba(sel ? WH : kd.c, sel || on ? 1 : .6); ctx.lineWidth = sel ? 1.6 : 1; ctx.stroke();
-          if (l.k === 'gr') for (let hx = x + 6; hx < x + WD - 4; hx += 7) seg(ctx, hx, l.y + SH - 3, hx + 5, l.y + 3, WH, .22);
-          text(ctx, l.k === 'gr' ? 'graphite gate' : kd.name, x + 8, l.y + SH / 2 + .5, { base: 'middle', s: 7.5, w: 600, a: .95 });
-        });
-        text(ctx, 'SiO₂ / Si substrate', X0, 152, { s: 6, a: .4 }); seg(ctx, X0 - 4, 143, X0 + WD + 4, 143, WH, .3, 2);
-        // a working device: field between the gates, an electron in WS₂ bound to a hole in WSe₂, and its light
-        if (s.live > .05) {
-          const iw = L.findIndex((l) => l.k === 'ws'), ih = L.findIndex((l) => l.k === 'wse'), ex = X0 + WD * .7, ye = L[iw].y + SH / 2, yh = L[ih].y + SH / 2, pulse = .7 + .3 * Math.sin(s.t * 5);
-          for (let k = 0; k < 4; k++) { const fx = X0 + 22 + k * 20; seg(ctx, fx, slot(0) + SH + 1, fx, slot(5) - 1, GD, .28 * s.live, 1, [2, 3]); }
-          seg(ctx, ex, ye, ex, yh, WH, .8 * s.live, 1);
-          glow(ctx, ex, ye, 9, CY, s.live * pulse); glow(ctx, ex, yh, 9, GD, s.live * pulse); text(ctx, '−', ex, ye + .5, { al: 'center', base: 'middle', s: 8, w: 700, c: '12,18,24', a: s.live }); text(ctx, '+', ex, yh + .5, { al: 'center', base: 'middle', s: 8, w: 700, c: '12,18,24', a: s.live });
+        const L = this.levels(s.n), f = s.n / NMAX, gam = 1.5 + 1.3 * f, mev = (E) => E.toFixed(1).replace('-', '−');
+        const lock = !s.done && inBox(s, 246, 135, 60, 18);
+        if (s.pressed && lock) {
+          const off = Math.abs(L.a - s.target); s.done = true;
+          if (off <= 1) { s.streak++; burst(s, cx, cy, 24, CY); say(s, `✓ ${mev(L.a)} meV  ·  it now carries ${Math.round(L.za * 100)}% of the light`, CY, 3, () => this.round(s)); }
+          else { s.streak = 0; say(s, `✗ ${mev(L.a)} meV  ·  the marker is at ${mev(s.target)}`, CO, 3, () => this.round(s)); }
         }
-        // checks, each with its physical consequence
-        const rx = 186, rows = [[now.pair, 'WSe₂ touches WS₂', 'no interlayer exciton'], [now.clean, 'no graphite on them', 'light quenched, gate shorted'], [now.gates, 'a gate above and below', 'field and doping not tunable']];
-        text(ctx, 'does the device work?', rx, 36, { s: 7, a: .55 });
-        rows.forEach(([ok, good, bad], k) => {
-          const y = 54 + k * 26, c = ok ? CY : CO;
-          ctx.beginPath(); ctx.arc(rx + 6, y - 2.5, 6, 0, TAU); ctx.fillStyle = rgba(c, .16); ctx.fill(); ctx.strokeStyle = rgba(c, .9); ctx.lineWidth = 1; ctx.stroke();
-          text(ctx, ok ? '✓' : '✗', rx + 6, y - 2, { al: 'center', base: 'middle', s: 8, w: 700, c, a: 1 });
-          text(ctx, good, rx + 17, y, { s: 7.5, w: 600, a: ok ? .95 : .6 }); if (!ok) text(ctx, bad, rx + 17, y + 9.5, { s: 6.5, c: CO, a: .9 });
-        });
-        // the emission line it would give
-        const by = 148; seg(ctx, rx, by, rx + 118, by, WH, .25);
-        ctx.beginPath(); for (let x = rx; x <= rx + 118; x += 1.5) { const d = (x - rx - 72) / 4, y = by - 16 * s.live / (1 + d * d) - (now.pair ? 0 : 0); x === rx ? ctx.moveTo(x, y) : ctx.lineTo(x, y); } ctx.strokeStyle = rgba(now.ok ? CY : WH, now.ok ? .95 : .4); ctx.lineWidth = 1.4; ctx.stroke();
-        text(ctx, now.ok ? 'interlayer exciton emission' : 'no interlayer emission', rx, 128, { s: 6.5, a: .5, c: now.ok ? CY : WH });
+        s.stat = `streak ${s.streak}`;
+        // the sample
+        rrect(ctx, bx, by, bw, bh, 6); ctx.fillStyle = rgba(VI, .03 + .07 * s.pump); ctx.fill(); ctx.strokeStyle = rgba(WH, .16); ctx.lineWidth = 1; ctx.stroke();
+        s.bath.forEach((p) => glow(ctx, p.x, p.y, 3.4, CY, .85 * clamp(p.age / .12)));
+        glow(ctx, cx, cy, 13 + .9 * Math.min(s.cloud, 18), VI, .5 + .025 * Math.min(s.cloud, 18)); ctx.beginPath(); ctx.arc(cx, cy, 2.8, 0, TAU); ctx.fillStyle = rgba(WH, 1); ctx.fill();
+        text(ctx, 'probe exciton', cx, cy - 20, { s: 6.5, al: 'center', a: .7 });
+        text(ctx, `bath: ${Math.round(s.n)} excitons in view`, bx, by + bh + 10, { s: 6.5, a: .55 });
+        // the spectrum
+        const X0 = 170, X1 = 310, base = 94, top = 42, X = (E) => X0 + (E - E0) / (E1 - E0) * (X1 - X0);
+        text(ctx, `put the attractive polaron at ${mev(s.target)} meV`, X0, 30, { s: 7, w: 600, c: GD, a: .95 });
+        seg(ctx, X0, base, X1, base, WH, .3);
+        [-30, -20, -10, 0, 10].forEach((E) => { seg(ctx, X(E), base, X(E), base + 3, WH, .35); text(ctx, E > 0 ? `+${E}` : String(E).replace('-', '−'), X(E), base + 10, { s: 6, al: 'center', a: .45 }); });
+        text(ctx, 'meV', X1, base + 10, { s: 6, al: 'right', a: .45 });
+        seg(ctx, X(0), base, X(0), top + 4, WH, .25, 1, [2, 3]); seg(ctx, X(-this.EB), base, X(-this.EB), top + 22, WH, .18, 1, [2, 3]);
+        seg(ctx, X(s.target), base + 2, X(s.target), top - 4, GD, .9, 1, [3, 2]); ctx.beginPath(); ctx.moveTo(X(s.target) - 3, top - 7); ctx.lineTo(X(s.target) + 3, top - 7); ctx.lineTo(X(s.target), top - 2.5); ctx.closePath(); ctx.fillStyle = rgba(GD, .95); ctx.fill();
+        const Y = (E) => base - (base - top) * (L.za * gam * gam / ((E - L.a) ** 2 + gam * gam) + L.zr * gam * gam / ((E - L.r) ** 2 + gam * gam)) * (1.5 / gam);
+        ctx.beginPath(); for (let E = E0; E <= E1; E += .4) { E === E0 ? ctx.moveTo(X(E), Y(E)) : ctx.lineTo(X(E), Y(E)); } ctx.strokeStyle = rgba(CY, .95); ctx.lineWidth = 1.5; ctx.lineJoin = 'round'; ctx.stroke();
+        ctx.lineTo(X(E1), base); ctx.lineTo(X0, base); ctx.closePath(); ctx.fillStyle = rgba(CY, .08); ctx.fill();
+        if (L.za > .04) text(ctx, 'attractive', X(L.a), Math.min(Y(L.a) - 4, base - 8), { s: 6, al: 'center', c: CY, a: clamp(L.za * 8) });
+        text(ctx, f < .03 ? 'bare exciton' : 'repulsive', X(L.r), Y(L.r) - 4, { s: 6, al: 'center', c: CY, a: .9 });
+        // the pump dial
+        text(ctx, 'pump', S0, 112, { s: 7, a: .6 }); text(ctx, `${Math.round(s.pump * 100)}%`, S1, 112, { s: 8, w: 700, al: 'right', mono: true, a: 1 });
+        seg(ctx, S0, SY, S1, SY, WH, .22, 2); ctx.fillStyle = rgba(VI, .8); ctx.fillRect(S0, SY - 1, (S1 - S0) * s.pump, 2);
+        const hot = s.grab || onDial;
+        ctx.beginPath(); ctx.arc(S0 + (S1 - S0) * s.pump, SY, hot ? 6 : 5, 0, TAU); ctx.fillStyle = rgba(VI, 1); ctx.fill(); ctx.strokeStyle = rgba(WH, .9); ctx.lineWidth = 1; ctx.stroke();
+        button(s, ctx, 246, 135, 60, 18, 'LOCK', CY);
       },
     },
 
