@@ -163,60 +163,85 @@
       },
     },
 
-    /* ---------- crystal: dipolar excitons on a moiré lattice ---------- */
-    crystal: {
-      title: 'Exciton crystal',
-      how: 'Click a site to place or remove an exciton. Reach 18 with no two side by side; then try 36 with as few pairs as possible.',
-      physics: 'Interlayer excitons are dipoles that all point the same way, so neighbours repel. At one-third filling there is a pattern in which nobody touches, a √3 × √3 crystal; every exciton beyond it costs energy, and the emission line shifts to the blue.',
-      init(s) {
-        const a = 20, NX = 9, sites = [];
-        for (let j = 0; j < 6; j++) for (let i = 0; i < NX; i++) { const q = i - ((j - (j & 1)) >> 1); sites.push({ i, j, x: 20 + i * a + (j & 1) * a / 2, y: 30 + j * a * .866, col: (((q - j) % 3) + 3) % 3, on: false, pop: 0 }); }
-        const at = (i, j) => (i >= 0 && i < NX && j >= 0 && j < 6 ? sites[j * NX + i] : null);
-        sites.forEach((p) => { const o = p.j & 1; p.nb = [at(p.i - 1, p.j), at(p.i + 1, p.j), at(p.i - 1 + o, p.j - 1), at(p.i + o, p.j - 1), at(p.i - 1 + o, p.j + 1), at(p.i + o, p.j + 1)].filter(Boolean); });
-        s.sites = sites; s.level = 0; s.done = false;
-        const pairsIf = (f) => sites.reduce((n, p) => n + (f(p) ? p.nb.filter(f).length : 0), 0) / 2;
-        s.n1 = Math.max(...[0, 1, 2].map((c) => sites.filter((p) => p.col === c).length));
-        s.n2 = sites.length - Math.min(...[0, 1, 2].map((c) => sites.filter((p) => p.col === c).length));
-        s.e2 = Math.min(...[0, 1, 2].filter((c) => sites.filter((p) => p.col !== c).length === s.n2).map((c) => pairsIf((p) => p.col !== c)));
-        // the still frame shows a first attempt with one mistake in it
-        [0, 3, 6, 11, 14, 20, 23, 30, 31, 41].forEach((k) => { sites[k].on = true; sites[k].pop = 1; });
+    /* ---------- moire: twist one lattice on another until the beat pattern has the period asked for ---------- */
+    moire: {
+      title: 'Dial the moiré',
+      how: 'Drag the picture or the dial to twist the top layer. Bring the bright spots into the rings, then press Lock.',
+      physics: 'WS₂ is 4% smaller than WSe₂, so the two lattices drift in and out of step like two close notes. The beat is the moiré pattern, and each bright spot is a trap that holds an exciton. One degree of twist changes its period by about a nanometre, which is why the angle is set so carefully when a bilayer is stacked; even perfectly aligned, the mismatch caps the period near 8 nm.',
+      A: 2.6, RATIO: .3153 / .3282, NM: .3282 / 2.6, CX: 84, CY: 80, R: 68, MAX: 6, // lattice constant in drawing units; nm per unit
+      init(s) { s.streak = 0; s.th = 0; this.round(s); },
+      demo(s) { s.target = 2.9; s.th = 2.2; },
+      // The two vectors of the moiré lattice at a twist of `deg`: the points where the lattices fall back into step.
+      // A point r of the top layer sits over M⁻¹r of the bottom one, so they agree again where (1 − M⁻¹) r is a lattice vector.
+      vectors(deg) {
+        const t = deg * Math.PI / 180, c = Math.cos(t) / this.RATIO, n = Math.sin(t) / this.RATIO, p = 1 - c, det = p * p + n * n;
+        const inv = (x, y) => [(p * x + n * y) / det, (-n * x + p * y) / det];
+        return [inv(this.A, 0), inv(this.A / 2, this.A * .866)];
       },
-      draw(s, ctx, dt) {
-        const S = s.sites, N = S.filter((p) => p.on).length, pairs = S.reduce((n, p) => n + (p.on ? p.nb.filter((q) => q.on).length : 0), 0) / 2;
-        let hot = null; if (s.inside) S.forEach((p) => { if (Math.hypot(s.x - p.x, s.y - p.y) < 9.5) hot = p; });
-        const clear = inBox(s, 262, 138, 48, 15);
-        if (s.pressed && !s.done) { if (hot) { hot.on = !hot.on; hot.pop = 0; } else if (clear) S.forEach((p) => { p.on = false; }); }
-        const goalN = s.level ? s.n2 : s.n1, goalE = s.level ? s.e2 : 0;
-        if (!s.done && N === goalN && pairs <= goalE) {
-          s.done = true; S.forEach((p) => { if (p.on) burst(s, p.x, p.y, 3, CY); });
-          if (!s.level) say(s, 'ν = 1/3  ·  exciton crystal ✓', CY, 2.4, () => { s.level = 1; s.done = false; });
-          else say(s, 'ν = 2/3  ·  honeycomb crystal ✓', CY, 2.6, () => { s.level = 0; s.done = false; S.forEach((p) => { p.on = false; }); });
+      shell(v) { const [a, b] = v; return [a, b, [b[0] - a[0], b[1] - a[1]], [-a[0], -a[1]], [-b[0], -b[1]], [a[0] - b[0], a[1] - b[1]]]; },
+      round(s) {
+        let t; do { t = 1.2 + 4.2 * Math.random(); } while (Math.abs(t - s.th) < 1.2);
+        s.target = t; s.grab = null; s.done = false;
+      },
+      // one layer, drawn once at the size of the screen and turned as a picture from then on
+      layer(scale, a, c) {
+        const D = this.R * 2 + 4, cv = document.createElement('canvas'); cv.width = cv.height = Math.ceil(D * scale);
+        const g = cv.getContext('2d'), h = a * .866, m = D / 2, nj = Math.ceil(m / h), ni = Math.ceil(m / a) + 1, r = Math.max(a * .27, .55 / scale);
+        g.scale(scale, scale); g.fillStyle = rgba(c, .95); g.beginPath();
+        for (let j = -nj; j <= nj; j++) for (let i = -ni; i <= ni; i++) { const x = m + (i + (j & 1) * .5) * a, y = m + j * h; g.moveTo(x + r, y); g.arc(x, y, r, 0, TAU); }
+        g.fill(); return cv;
+      },
+      draw(s, ctx) {
+        const { A, CX, CY: CYc, R, MAX, NM } = this, S0 = 190, S1 = 306, SY = 120, SX = (d) => S0 + d / MAX * (S1 - S0);
+        const inView = s.inside && Math.hypot(s.x - CX, s.y - CYc) < R, onDial = s.inside && Math.abs(s.y - SY) < 9 && s.x > S0 - 8 && s.x < S1 + 8;
+        if (s.pressed && !s.done) { s.grab = onDial ? 'dial' : inView ? 'view' : null; s.px = s.x; }
+        if (!s.down) s.grab = null;
+        if (s.grab === 'dial') s.th = clamp((s.x - S0) / (S1 - S0)) * MAX;
+        if (s.grab === 'view') { s.th = clamp(s.th + (s.x - s.px) * .03, 0, MAX); s.px = s.x; } // geared down: the picture is the fine control
+        const v = this.vectors(s.th), tv = this.vectors(s.target), per = Math.hypot(v[0][0], v[0][1]), tper = Math.hypot(tv[0][0], tv[0][1]), ring = .1 * tper;
+        const nm = per * NM, tnm = tper * NM;
+        const lock = !s.done && inBox(s, 246, 135, 60, 18);
+        if (s.pressed && lock) {
+          const want = this.shell(tv), off = Math.max(...v.map((p) => Math.min(...want.map((q) => Math.hypot(p[0] - q[0], p[1] - q[1])))));
+          const dens = 2 / (Math.sqrt(3) * nm * nm) * 100; // one exciton per cell, in 10¹² cm⁻²
+          s.done = true;
+          if (off <= ring) { s.streak++; burst(s, CX, CYc, 26, CY); say(s, `✓ ${nm.toFixed(1)} nm  ·  one exciton per trap is ${dens.toFixed(1)} × 10¹² cm⁻²`, CY, 3, () => this.round(s)); }
+          else { s.streak = 0; say(s, `✗ ${nm.toFixed(1)} nm  ·  ${tnm.toFixed(1)} nm takes a twist of ${s.target.toFixed(1)}°`, CO, 3, () => this.round(s)); }
         }
-        s.stat = `${N} excitons  ·  ${pairs} neighbour pair${pairs === 1 ? '' : 's'}`;
-        // lattice
-        S.forEach((p) => p.nb.forEach((q) => { if (q.j > p.j || (q.j === p.j && q.i > p.i)) { const both = p.on && q.on; seg(ctx, p.x, p.y, q.x, q.y, both ? CO : WH, both ? .85 : .06, both ? 1.6 : 1); } }));
-        S.forEach((p) => {
-          p.pop = Math.min(1, p.pop + dt * 6);
-          ctx.beginPath(); ctx.arc(p.x, p.y, 5, 0, TAU); ctx.strokeStyle = rgba(WH, .2); ctx.lineWidth = 1; ctx.stroke();
-          if (!p.on) return;
-          const bad = p.nb.some((q) => q.on), c = s.done ? CY : bad ? CO : VI;
-          glow(ctx, p.x, p.y, 7 + 5 * p.pop, c, .95);
-          ctx.beginPath(); ctx.arc(p.x, p.y - 1.8, 1.5, 0, TAU); ctx.fillStyle = rgba(WH, .95); ctx.fill(); ctx.beginPath(); ctx.arc(p.x, p.y + 1.8, 1.5, 0, TAU); ctx.fillStyle = rgba('20,30,40', 1); ctx.fill(); ctx.strokeStyle = rgba(WH, .9); ctx.lineWidth = .7; ctx.stroke();
-        });
-        if (hot && !s.done) { const k = hot.nb.filter((q) => q.on).length, c = hot.on ? WH : k ? CO : CY; ctx.beginPath(); ctx.arc(hot.x, hot.y, 8.5, 0, TAU); ctx.strokeStyle = rgba(c, .95); ctx.lineWidth = 1.3; ctx.stroke(); if (!hot.on) text(ctx, k ? `+${k}` : 'free', hot.x + 11, hot.y - 7, { s: 7, w: 700, c, a: 1 }); }
-        // readouts
-        const rx = 214;
-        text(ctx, `filling ν = ${N} / ${S.length}`, rx, 34, { s: 7.5, w: 600, a: .85 });
-        ctx.fillStyle = rgba(WH, .1); ctx.fillRect(rx, 39, 96, 4); ctx.fillStyle = rgba(VI, .95); ctx.fillRect(rx, 39, 96 * N / S.length, 4);
-        [1 / 3, 2 / 3].forEach((f, k) => { seg(ctx, rx + 96 * f, 36, rx + 96 * f, 46, CY, .8); text(ctx, k ? '⅔' : '⅓', rx + 96 * f, 54, { s: 7, al: 'center', c: CY, a: .8 }); });
-        text(ctx, 'neighbour pairs', rx, 70, { s: 7, a: .6 }); text(ctx, String(pairs), rx + 96, 70, { s: 9, w: 700, al: 'right', mono: true, c: pairs > goalE ? CO : CY, a: 1 });
-        // the emission line shifts blue with every repelling pair
-        const base = 110, lx = rx + 8 + Math.min(pairs, 46) * 1.8;
-        seg(ctx, rx, base, rx + 96, base, WH, .25);
-        ctx.beginPath(); for (let x = rx; x <= rx + 96; x += 1.5) { const d = (x - lx) / 3.4, y = base - 22 / (1 + d * d); x === rx ? ctx.moveTo(x, y) : ctx.lineTo(x, y); } ctx.strokeStyle = rgba(pairs > goalE ? CO : CY, .95); ctx.lineWidth = 1.4; ctx.stroke();
-        text(ctx, 'emission line  →  blue shift', rx, 120, { s: 6, a: .42 });
-        text(ctx, s.level ? `goal  ${s.n2} excitons, ≤ ${s.e2} pairs` : `goal  ${s.n1} excitons, 0 pairs`, rx, 134, { s: 7, w: 600, c: GD, a: .95 });
-        button(s, ctx, 262, 138, 48, 15, 'clear');
+        s.stat = `streak ${s.streak}`;
+        // the two layers
+        const m = ctx.getTransform(), scale = Math.min(6, Math.hypot(m.a, m.b));
+        if (!s.layers || Math.abs(scale - s.scale) > .01) { s.scale = scale; s.layers = [this.layer(scale, A, VI), this.layer(scale, A * this.RATIO, CO)]; }
+        const D = R * 2 + 4;
+        ctx.save(); ctx.beginPath(); ctx.arc(CX, CYc, R, 0, TAU); ctx.clip();
+        ctx.fillStyle = 'rgba(255,255,255,.035)'; ctx.fillRect(CX - R, CYc - R, 2 * R, 2 * R);
+        ctx.globalCompositeOperation = 'lighter';
+        ctx.drawImage(s.layers[0], CX - D / 2, CYc - D / 2, D, D);
+        ctx.translate(CX, CYc); ctx.rotate(s.th * Math.PI / 180); ctx.drawImage(s.layers[1], -D / 2, -D / 2, D, D); ctx.rotate(-s.th * Math.PI / 180);
+        // where the lattices are in step the atoms sit on top of each other: the bright spots
+        const spots = (vec, f) => { const [a, b] = vec, n = Math.ceil((R + 12) / (Math.hypot(a[0], a[1]) * .866)) + 1; for (let i = -n; i <= n; i++) for (let j = -n; j <= n; j++) { const x = i * a[0] + j * b[0], y = i * a[1] + j * b[1]; if (Math.hypot(x, y) < R + 12) f(x, y); } };
+        spots(v, (x, y) => glow(ctx, x, y, per * .52, WH, s.poster ? .5 : .38));
+        ctx.globalCompositeOperation = 'source-over';
+        // the rings: where the spots of the period asked for would be
+        ctx.strokeStyle = rgba(GD, .95); ctx.lineWidth = 1.1;
+        spots(tv, (x, y) => { if (Math.hypot(x, y) > R - ring) return; ctx.beginPath(); ctx.arc(x, y, ring, 0, TAU); ctx.stroke(); });
+        if (s.done) { ctx.strokeStyle = rgba(CY, .95); ctx.lineWidth = 1.4; spots(v, (x, y) => { ctx.beginPath(); ctx.arc(x, y, 2.2, 0, TAU); ctx.stroke(); }); }
+        ctx.restore();
+        ctx.beginPath(); ctx.arc(CX, CYc, R, 0, TAU); ctx.strokeStyle = rgba(WH, inView || s.grab === 'view' ? .5 : .22); ctx.lineWidth = 1; ctx.stroke();
+        // scale bar
+        const bar = 5 / NM; seg(ctx, CX - bar / 2, 154, CX + bar / 2, 154, WH, .7, 1.2); text(ctx, '5 nm', CX + bar / 2 + 5, 156.3, { s: 6.5, a: .6 });
+        // the task and the dial
+        const rx = 190;
+        text(ctx, 'moiré period wanted', rx, 35, { s: 7, a: .6 });
+        text(ctx, `${tnm.toFixed(1)} nm`, rx, 52, { s: 15, w: 700, mono: true, c: GD, a: 1 });
+        ctx.beginPath(); ctx.arc(rx + 3.5, 65, 3, 0, TAU); ctx.strokeStyle = rgba(GD, .95); ctx.lineWidth = 1; ctx.stroke(); text(ctx, 'where its spots would be', rx + 11, 67.5, { s: 6.5, a: .55 });
+        ctx.beginPath(); ctx.arc(rx + 3.5, 78, 2.2, 0, TAU); ctx.fillStyle = rgba(VI, 1); ctx.fill(); text(ctx, 'WSe₂, fixed', rx + 11, 80.5, { s: 6.5, a: .55 });
+        ctx.beginPath(); ctx.arc(rx + 69.5, 78, 2.2, 0, TAU); ctx.fillStyle = rgba(CO, 1); ctx.fill(); text(ctx, 'WS₂, twisted', rx + 77, 80.5, { s: 6.5, a: .55 });
+        text(ctx, 'twist', rx, 105, { s: 7, a: .6 }); text(ctx, `${s.th.toFixed(2)}°`, S1, 105, { s: 9, w: 700, al: 'right', mono: true, a: 1 });
+        seg(ctx, S0, SY, S1, SY, WH, .22, 2); [0, 2, 4, 6].forEach((d) => { seg(ctx, SX(d), SY - 3, SX(d), SY + 3, WH, .3); text(ctx, `${d}°`, SX(d), SY + 11, { s: 6, al: 'center', a: .4 }); });
+        const hot = s.grab === 'dial' || onDial;
+        ctx.beginPath(); ctx.arc(SX(s.th), SY, hot ? 6 : 5, 0, TAU); ctx.fillStyle = rgba(CO, 1); ctx.fill(); ctx.strokeStyle = rgba(WH, .9); ctx.lineWidth = 1; ctx.stroke();
+        button(s, ctx, 246, 135, 60, 18, 'LOCK', CY);
       },
     },
 
