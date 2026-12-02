@@ -9,7 +9,7 @@ addEventListener('pagereveal', event => {
   window.horizonArrival = event.viewTransition.finished.then(() => {}, () => {});
   // Keep destination content visible in the snapshot; avoid a second reveal.
   document.documentElement.classList.add('cross-page-arrival');
-  const routes = ['/', '/projects/', '/software/', '/publications/', '/cv/', '/resource/', '/gallery/', '/contact/'];
+  const routes = ['/', '/projects/', '/software/', '/tools/', '/publications/', '/cv/', '/resource/', '/gallery/', '/contact/'];
   const activation = window.navigation?.activation;
   const from = activation?.from?.url ? routes.indexOf(new URL(activation.from.url).pathname) : -1;
   const to = routes.indexOf(location.pathname);
