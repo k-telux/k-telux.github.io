@@ -6,7 +6,7 @@ kicker: TOOLS / IN THE BROWSER
 lede: A moiré and supermoiré display and a formula editor. Both run entirely in the browser.
 ---
 
-<link rel="stylesheet" href="/assets/horizon/tools.css?v=tools-1">
+<link rel="stylesheet" href="/assets/horizon/tools.css?v=tools-2">
 
 <section class="mt" id="moire" aria-labelledby="mt-title" data-moire>
 <div class="section-heading compact"><h2 id="mt-title">Moiré lattices</h2><fieldset class="mt-modes"><legend class="visually-hidden">Number of layers</legend><label><input type="radio" name="mt-mode" value="2" checked><span>Moiré</span></label><label><input type="radio" name="mt-mode" value="3"><span>Supermoiré</span></label></fieldset></div>
@@ -15,6 +15,7 @@ lede: A moiré and supermoiré display and a formula editor. Both run entirely i
 <div class="mt-side">
 <div class="mt-read"><p class="mt-read-name" data-mt="name">Moiré period</p><p class="mt-read-value"><b data-mt="cells">–</b><span data-mt="nm"></span></p><p class="mt-read-note" data-mt="note"></p><dl class="mt-read-sub" data-mt="sub" hidden><div><dt>Moiré, layers 1–2</dt><dd data-mt="m12"></dd></div><div><dt>Moiré, layers 2–3</dt><dd data-mt="m23"></dd></div></dl></div>
 <div class="mt-dials"></div>
+<details class="mt-colours" open><summary>Colours</summary><div class="mt-swatches" data-mt="swatches"></div><label class="mt-split"><input type="checkbox" data-mt="split"><span>A colour for each layer</span></label><div class="mt-presets" data-mt="presets"></div></details>
 <button type="button" class="mt-reset" data-mt="reset">Reset</button>
 </div>
 </div>
@@ -48,5 +49,5 @@ lede: A moiré and supermoiré display and a formula editor. Both run entirely i
 <noscript><p class="fs-foot">Formula Studio needs JavaScript.</p></noscript>
 </section>
 
-<script src="/assets/horizon/tools/moire.js?v=tools-1" defer></script>
+<script src="/assets/horizon/tools/moire.js?v=tools-2" defer></script>
 <script src="/assets/horizon/tools/formula-studio.js?v=tools-1" defer></script>
