@@ -107,9 +107,13 @@
 .bench-stat { flex: none; font-size: 15px; font-weight: 600; line-height: 1.5; font-variant-numeric: tabular-nums; white-space: nowrap; color: #6fe3ff; }
 .bench-physics { margin-top: 8px; font-size: 14.5px; line-height: 1.6; color: rgba(255, 255, 255, .62); }
 .bench-turn { display: none; margin-top: 10px; font-size: 13.5px; color: #ffd678; }
+/* a display with nothing to explain is only its picture, and grows into the room the words would have taken */
+.bench--quiet { width: min(980px, calc(100vw - 24px), calc((100dvh - 132px) * 2)); }
+.bench--quiet .bench-row, .bench--quiet .bench-physics { display: none; }
 /* a short window (a phone on its side) gives the room to the game */
 @media (max-height: 560px) {
   .bench { width: min(980px, calc(100vw - 24px), calc((100dvh - 118px) * 2)); padding: 10px 14px 12px; border-radius: 16px; }
+  .bench--quiet { width: min(980px, calc(100vw - 24px), calc((100dvh - 86px) * 2)); }
   .bench-kicker, .bench-physics { display: none; }
   .bench-head { margin-bottom: 8px; }
   .design--horizon dialog.bench h2 { font-size: 19px; }

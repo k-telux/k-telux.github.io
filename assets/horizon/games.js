@@ -43,7 +43,7 @@
     if (s.msgT >= s.msgLife) { const f = s.after; s.msg = null; s.after = null; if (f) f(); }
   };
 
-  /* A game: title, how (one line on the controls), physics (what it shows), init(s) and draw(s, ctx, dt), which runs
+  /* A game: title, how (one line on the controls), physics (what it shows; a game marked quiet shows neither), init(s) and draw(s, ctx, dt), which runs
      one frame. s.x / s.y is the pointer, s.inside whether it is on the drawing, s.down while pressed, s.key while the
      space bar is held, s.pressed = { x, y } for the frame of a press and s.released for the frame of a release.
      A game writes its score line to s.stat. demo(s) may set up a more telling still frame for the card (s.poster). */
@@ -166,17 +166,18 @@
     /* ---------- moire: two honeycomb flakes and the dials that set their beat pattern (a display, not a game; after Jiaqi Cai's "Graphene Moiré") ---------- */
     moire: {
       title: 'Dial the moiré',
-      how: 'Drag a slider, or drag the flake itself to twist it finely. Replay lays the top layer down at 30° and turns it into register.',
-      physics: 'Two honeycombs that differ a little in size or in angle drift in and out of step like two close notes, and the beat is the moiré pattern. For a mismatch δ and a twist θ (in radians) its period is close to a / √(δ² + θ²): the 4% between WS₂ and WSe₂ caps it near 8 nm however well the layers are aligned, while two identical layers have no cap at all. Each cell of the pattern is a trap that can hold an exciton. The display follows Jiaqi Cai’s “Graphene Moiré”.',
+      quiet: true, // nothing is written under the picture, and the bench takes the room the words would have had
+      how: 'Drag a slider, or drag the flake itself to twist it finely. Replay lays the top layer down at 30° and turns it into register.', // (read out, not shown)
       CX: 82, CY: 80, R: 78, RT: 70, SWEEP: 2.6,
+      LINE: '170,184,200', // both layers are drawn in this one grey: the pattern is all there is to see
       // mismatches that name a real pair: percent, name, lattice constant of the larger (bottom) layer in nm
       PAIRS: [[0, 'two WSe₂ layers', .3282], [1.72, 'graphene on hBN', .2504], [3.93, 'WS₂ on WSe₂', .3282]],
       // the dials: where a value sits on its track (get), the value at a place on the track (set), and how it reads
       SL: [
-        { k: 'th', label: 'twist', c: CO, get: (v) => Math.sqrt(v / 30), set: (u) => 30 * u * u, fmt: (v) => `${v.toFixed(2)}°` }, // (the small angles get most of the track)
-        { k: 'mis', label: 'lattice mismatch', c: CO, get: (v) => v / 8, set: (u) => 8 * u, fmt: (v) => `${v.toFixed(2)}%` },
-        { k: 'a', label: 'zoom', c: WH, get: (v) => Math.log(v / 1.6) / Math.log(4), set: (u) => 1.6 * 4 ** u, fmt: (v) => `${(v / 2.4).toFixed(1)}×` },
-        { k: 'lw', label: 'line width', c: WH, get: (v) => (v - .05) / .3, set: (u) => .05 + .3 * u, fmt: (v) => `${v.toFixed(2)} a` },
+        { k: 'th', label: 'twist', get: (v) => Math.sqrt(v / 30), set: (u) => 30 * u * u, fmt: (v) => `${v.toFixed(2)}°` }, // (the small angles get most of the track)
+        { k: 'mis', label: 'lattice mismatch', get: (v) => v / 8, set: (u) => 8 * u, fmt: (v) => `${v.toFixed(2)}%` },
+        { k: 'a', label: 'zoom', get: (v) => Math.log(v / 1.6) / Math.log(4), set: (u) => 1.6 * 4 ** u, fmt: (v) => `${(v / 2.4).toFixed(1)}×` },
+        { k: 'lw', label: 'line width', get: (v) => (v - .05) / .3, set: (u) => .05 + .3 * u, fmt: (v) => `${v.toFixed(2)} a` },
       ],
       // s.a: the lattice constant of the bottom layer in drawing units; s.lw: the width of a bond as a share of it
       init(s) { s.th = 30; s.mis = 3.93; s.a = 2.4; s.lw = .2; s.intro = 0; s.grab = null; },
@@ -188,13 +189,13 @@
         const inv = (x, y) => [(p * x + n * y) / det, (-n * x + p * y) / det];
         return [inv(a, 0), inv(a / 2, a * .866)];
       },
-      // One honeycomb as a tile that repeats: n × n of its rectangular cells (a wide, √3 a tall), at the size of the screen.
+      // The honeycomb as a tile that repeats: n × n of its rectangular cells (a wide, √3 a tall), at the size of the screen.
       // A tile is a few bonds, so it is redrawn at once when a dial moves; a flake is filled with it.
-      tile(scale, a, lw, c) {
+      tile(scale, a, lw) {
         const h = a * Math.sqrt(3), n = Math.max(1, Math.ceil(48 / (a * scale))), r = a / Math.sqrt(3), cv = document.createElement('canvas');
         cv.width = Math.round(n * a * scale); cv.height = Math.round(n * h * scale);
         const g = cv.getContext('2d'), vx = [0, 1, 2, 3].map((k) => r * Math.cos(Math.PI / 6 + k * Math.PI / 3)), vy = [0, 1, 2, 3].map((k) => -r * Math.sin(Math.PI / 6 + k * Math.PI / 3));
-        g.scale(cv.width / (n * a), cv.height / (n * h)); g.strokeStyle = rgba(c, .9); g.lineWidth = Math.max(a * lw, .7 / scale); g.lineJoin = 'round'; g.beginPath();
+        g.scale(cv.width / (n * a), cv.height / (n * h)); g.strokeStyle = rgba(this.LINE, 1); g.lineWidth = Math.max(a * lw, .7 / scale); g.lineJoin = 'round'; g.beginPath();
         // three sides of every hexagon are all the bonds, each once; a hexagon is centred on the corner of the tile
         for (let j = -1; j <= 2 * n + 1; j++) for (let i = -1; i <= n + 1; i++) { const x = (i + (j & 1) * .5) * a, y = j * h / 2; g.moveTo(x + vx[0], y + vy[0]); for (let k = 1; k < 4; k++) g.lineTo(x + vx[k], y + vy[k]); }
         g.stroke(); return { cv, w: n * a, h: n * h };
@@ -211,38 +212,36 @@
         if (held) { let v = held.set(clamp((s.x - S0) / (S1 - S0))); if (held.k === 'mis') PAIRS.forEach((p) => { if (Math.abs(v - p[0]) < .15) v = p[0]; }); s[held.k] = v; }
         if (s.grab === 'view') { s.th = clamp(s.th + (s.x - s.px) * .03, 0, 30); s.px = s.x; } // geared down: the flake is the fine control
         const ratio = 1 - s.mis / 100, rad = s.th * Math.PI / 180, v = this.vectors(s.th, s.a, ratio), per = v ? Math.hypot(v[0][0], v[0][1]) : Infinity;
-        const cells = per / s.a, pair = PAIRS.find((p) => p[0] === s.mis), nm = cells * (pair ? pair[2] : .33), dens = 2 / (Math.sqrt(3) * nm * nm) * 100; // one per cell, in 10¹² cm⁻²
-        s.stat = nm >= 1 && nm < 100 ? `one particle per moiré cell is ${dens.toFixed(dens < 10 ? 1 : 0)} × 10¹² cm⁻²` : '';
+        const cells = per / s.a, pair = PAIRS.find((p) => p[0] === s.mis), nm = cells * (pair ? pair[2] : .33);
         // the two flakes
         const m = ctx.getTransform(), scale = Math.min(6, Math.hypot(m.a, m.b)), built = `${scale.toFixed(2)}/${s.a.toFixed(3)}/${s.lw.toFixed(3)}`;
-        if (s.built !== built) { s.built = built; s.tiles = [VI, CO].map((c) => this.tile(scale, s.a, s.lw, c)); }
+        if (s.built !== built) { s.built = built; s.lattice = this.tile(scale, s.a, s.lw); }
         const hex = (r) => { ctx.beginPath(); for (let k = 0; k < 6; k++) { const a = k * Math.PI / 3; k ? ctx.lineTo(r * Math.cos(a), r * Math.sin(a)) : ctx.moveTo(r, 0); } ctx.closePath(); };
+        const lay = (r) => { const q = s.lattice, p = ctx.createPattern(q.cv, 'repeat'); if (p.setTransform) p.setTransform(new DOMMatrix().scale(q.w / q.cv.width, q.h / q.cv.height)); hex(r); ctx.fillStyle = p; ctx.fill(); };
         ctx.save(); ctx.translate(CX, CYc);
-        hex(R); ctx.fillStyle = 'rgba(180,140,255,.05)'; ctx.fill(); ctx.strokeStyle = rgba(VI, .45); ctx.lineWidth = .8; ctx.stroke();
-        const lay = (q, r) => { const p = ctx.createPattern(q.cv, 'repeat'); if (p.setTransform) p.setTransform(new DOMMatrix().scale(q.w / q.cv.width, q.h / q.cv.height)); hex(r); ctx.fillStyle = p; ctx.fill(); };
-        lay(s.tiles[0], R);
+        hex(R); ctx.fillStyle = rgba(WH, .03); ctx.fill(); lay(R);
         // the smaller lattice is the same honeycomb, shrunk and turned; it is drawn over the other, not added to it, so that the flake is darker where bonds cover bonds
-        ctx.save(); ctx.rotate(rad); ctx.scale(ratio, ratio); lay(s.tiles[1], RT / ratio); ctx.restore();
-        ctx.rotate(rad); hex(RT); ctx.strokeStyle = rgba(CO, inView || s.grab === 'view' ? .95 : .55); ctx.lineWidth = .8; ctx.stroke(); ctx.rotate(-rad);
-        // one period, from the cell at the centre to its neighbour
-        const mark = (x0, y0, x1, y1) => { seg(ctx, x0, y0, x1, y1, GD, .95, 1.1); [[x0, y0], [x1, y1]].forEach(([x, y]) => { ctx.beginPath(); ctx.arc(x, y, 1.9, 0, TAU); ctx.fillStyle = rgba(GD, 1); ctx.fill(); ctx.strokeStyle = rgba(INK, .8); ctx.lineWidth = .6; ctx.stroke(); }); };
+        ctx.save(); ctx.rotate(rad); ctx.scale(ratio, ratio); lay(RT / ratio); ctx.restore();
+        hex(R); ctx.strokeStyle = rgba(WH, .3); ctx.lineWidth = .7; ctx.stroke();
+        ctx.rotate(rad); hex(RT); ctx.strokeStyle = rgba(WH, inView || s.grab === 'view' ? .95 : .55); ctx.lineWidth = .8; ctx.stroke(); ctx.rotate(-rad);
+        // one period, from the cell at the centre to its neighbour: the only colour in the picture
+        const mark = (x0, y0, x1, y1) => { seg(ctx, x0, y0, x1, y1, INK, .7, 2.6); seg(ctx, x0, y0, x1, y1, CY, 1, 1.1); [[x0, y0], [x1, y1]].forEach(([x, y]) => { ctx.beginPath(); ctx.arc(x, y, 1.9, 0, TAU); ctx.fillStyle = rgba(CY, 1); ctx.fill(); ctx.strokeStyle = rgba(INK, .8); ctx.lineWidth = .6; ctx.stroke(); }); };
         if (v && per > 7 && per < RT * .866) mark(0, 0, v[0][0], v[0][1]);
         ctx.restore();
         // the reading
         mark(S0 + 2, 11.5, S0 + 12, 11.5); text(ctx, 'moiré period', S0 + 18, 14, { s: 7, a: .6 });
-        text(ctx, cells > 999 ? '∞' : `${cells.toFixed(cells < 100 ? 1 : 0)} a`, S0, 33, { s: 15, w: 700, mono: true, c: GD, a: 1 });
-        if (nm < 1000) text(ctx, `${nm.toFixed(nm < 100 ? 1 : 0)} nm`, S1, 33, { s: 9.5, w: 600, al: 'right', mono: true, a: .95 });
-        text(ctx, pair ? pair[1] : 'with a = 0.33 nm', S1, 43, { s: 6.5, al: 'right', a: .55 }); text(ctx, 'a: lattice constant', S0, 43, { s: 6.5, a: .4 });
+        text(ctx, cells > 999 ? '∞' : `${cells.toFixed(cells < 100 ? 1 : 0)} a`, S0, 33, { s: 15, w: 700, mono: true, a: 1 });
+        if (nm < 1000) text(ctx, `${nm.toFixed(nm < 100 ? 1 : 0)} nm`, S1, 33, { s: 9.5, w: 600, al: 'right', mono: true, a: .8 });
+        text(ctx, pair ? pair[1] : 'with a = 0.33 nm', S1, 43, { s: 6.5, al: 'right', a: .5 }); text(ctx, 'a: lattice constant', S0, 43, { s: 6.5, a: .4 });
         // the dials
         SL.forEach((q, i) => {
           const y = TY(i), x = S0 + clamp(q.get(s[q.k])) * (S1 - S0), hot = s.grab === q.k || (!s.grab && over === q.k);
-          text(ctx, q.label, S0, y - 7, { s: 7, a: .6 }); text(ctx, q.fmt(s[q.k]), S1, y - 7, { s: 8, w: 700, al: 'right', mono: true, a: 1 });
-          seg(ctx, S0, y, S1, y, WH, .22, 2); seg(ctx, S0, y, x, y, q.c, .55, 2);
-          if (q.k === 'mis') PAIRS.forEach((p) => seg(ctx, S0 + q.get(p[0]) * (S1 - S0), y - 3.5, S0 + q.get(p[0]) * (S1 - S0), y + 3.5, WH, .45));
-          ctx.beginPath(); ctx.arc(x, y, hot ? 6 : 5, 0, TAU); ctx.fillStyle = rgba(q.c === WH ? '200,210,220' : q.c, 1); ctx.fill(); ctx.strokeStyle = rgba(WH, .9); ctx.lineWidth = 1; ctx.stroke();
+          text(ctx, q.label, S0, y - 7, { s: 7, a: .6 }); text(ctx, q.fmt(s[q.k]), S1, y - 7, { s: 8, w: 600, al: 'right', mono: true, a: .95 });
+          seg(ctx, S0, y, S1, y, WH, .16, 1.6); seg(ctx, S0, y, x, y, WH, .6, 1.6);
+          if (q.k === 'mis') PAIRS.forEach((p) => seg(ctx, S0 + q.get(p[0]) * (S1 - S0), y - 3.5, S0 + q.get(p[0]) * (S1 - S0), y + 3.5, WH, .4));
+          ctx.beginPath(); ctx.arc(x, y, hot ? 5.2 : 4.4, 0, TAU); ctx.fillStyle = rgba(hot ? WH : '214,222,230', 1); ctx.fill(); ctx.strokeStyle = rgba(INK, .9); ctx.lineWidth = 1; ctx.stroke();
         });
-        seg(ctx, S0, 148, S0 + 7, 148, VI, 1, 1.4); text(ctx, 'bottom', S0 + 10, 150.3, { s: 6.5, a: .55 }); seg(ctx, S0 + 38, 148, S0 + 45, 148, CO, 1, 1.4); text(ctx, 'top', S0 + 48, 150.3, { s: 6.5, a: .55 });
-        button(s, ctx, 246, 140, 60, 16, 'REPLAY', CY);
+        button(s, ctx, 246, 140, 60, 16, 'REPLAY', WH);
       },
     },
 
@@ -934,7 +933,7 @@
       open(p) {
         const game = p.game, card = p.thumb.closest('.project-item, .horizon-research-card');
         d.querySelector('.bench-kicker').textContent = card?.querySelector('h3')?.textContent || '';
-        d.querySelector('h2').textContent = game.title; d.querySelector('.bench-how').textContent = game.how; d.querySelector('.bench-physics').textContent = game.physics;
+        d.querySelector('h2').textContent = game.title; d.querySelector('.bench-how').textContent = game.how; d.querySelector('.bench-physics').textContent = game.physics || ''; d.classList.toggle('bench--quiet', !!game.quiet);
         canvas.setAttribute('aria-label', `${game.title}, a game played with the pointer. ${game.how}`);
         s = d.state = fresh(game, false); shown = null; // d.state: the running game, for the console and the tests
         try { game.init(s); } catch (err) { console.error(err); s = null; return; }
