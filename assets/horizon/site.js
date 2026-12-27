@@ -163,15 +163,16 @@
     const observer = new IntersectionObserver(entries => {
       entries.forEach(entry => {
         if (entry.isIntersecting) {
+          // wait for a picture that is nearly there, but never hold the words back for one that is slow
           const pictures = [...entry.target.querySelectorAll('img')];
-          Promise.all(pictures.map(image => image.decode().catch(() => {}))).then(() => {
+          Promise.race([Promise.all(pictures.map(image => image.decode().catch(() => {}))), new Promise(done => setTimeout(done, 250))]).then(() => {
             // Paint the starting state even when images and styles are cached.
             requestAnimationFrame(() => requestAnimationFrame(() => entry.target.classList.add('is-visible')));
           });
           observer.unobserve(entry.target);
         }
       });
-    }, { threshold: .08, rootMargin: '0px 0px -24px 0px' });
+    }, { rootMargin: '0px 0px 8% 0px' });
     items.forEach(item => {
       item.style.setProperty('--reveal-delay', Math.min(300, Math.max(0, Number(item.dataset.delay) || 0)) + 'ms');
       item.classList.add('reveal-ready');

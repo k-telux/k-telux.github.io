@@ -8,8 +8,8 @@ card: research
 ---
 
 
-<link rel="stylesheet" href="/assets/horizon/research.css?v=research-10">
-<script src="/assets/horizon/games.js?v=games-7" defer></script>
+<link rel="stylesheet" href="/assets/horizon/research.css?v=research-11">
+<script src="/assets/horizon/games.js?v=games-8" defer></script>
 <svg class="project-defs" width="0" height="0" aria-hidden="true" focusable="false"><defs><linearGradient id="project-beam" gradientUnits="userSpaceOnUse" x1="24" y1="0" x2="296" y2="0"><stop offset="0" stop-color="#6fe3ff"/><stop offset=".55" stop-color="#b48cff"/><stop offset="1" stop-color="#ff6f7d"/></linearGradient></defs></svg>
 <p class="project-interests"><strong>Research interests</strong> · <strong class="key">Excitonic physics</strong>, <strong class="key">topological quantum states</strong> and <strong class="key">critical phase transitions</strong> in 2D materials.</p>
 <div class="project-toolbar"><div class="search-field"><label for="project-search">Find a project</label><div class="search-input"><input id="project-search" type="search" placeholder="Try photons, cooling, or Python…" aria-describedby="project-count"><button id="clear-search" type="button" hidden>Clear</button></div></div><p id="project-count" role="status" aria-live="polite">12 of 12 projects</p></div><div class="project-areas" role="group" aria-label="Show projects in one area"><button type="button" data-area="optics" aria-pressed="false">Optics &amp; spectroscopy</button><button type="button" data-area="devices" aria-pressed="false">Fabrication &amp; devices</button><button type="button" data-area="electronics" aria-pressed="false">Vacuum &amp; electronics</button><button type="button" data-area="computing" aria-pressed="false">Simulation &amp; software</button></div>

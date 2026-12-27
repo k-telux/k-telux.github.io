@@ -14,10 +14,10 @@ redirect_from:
   <section class="cv-focus" aria-labelledby="cv-summary">
     <div class="cv-focus-copy">
       <h2 id="cv-summary">Summary</h2>
-      <p>PhD student in chemistry at Brown University, in <a href="https://www.yusongbai.org/">Yusong Bai’s Group</a>, working on excitonic physics, quantum states and two-dimensional materials. Experience in optical spectroscopy, single-photon measurement, cold-atom optics, ultrahigh vacuum and nanofabrication.</p>
+      <p>PhD student in chemistry at Brown University, in <a href="https://www.yusongbai.org/">Yusong Bai’s Group</a>, working on excitonic physics, correlated systems and two-dimensional materials. Experience in optical spectroscopy, single-photon measurement, cold-atom optics, ultrahigh vacuum and nanofabrication.</p>
     </div>
     <div class="cv-download">
-      <a class="button" href="/assets/Zhongqi_Xiu_CV.pdf?v=2026-12-27" download="Zhongqi_Xiu_CV.pdf">Download CV <span aria-hidden="true">↓</span><span class="cv-pdf-label">PDF</span></a>
+      <a class="button" href="/assets/Zhongqi_Xiu_CV.pdf?v=2026-12-27b" download="Zhongqi_Xiu_CV.pdf">Download CV <span aria-hidden="true">↓</span><span class="cv-pdf-label">PDF</span></a>
       <p class="cv-updated">Updated <time datetime="2026-12-27">27 December 2026</time></p>
     </div>
   </section>

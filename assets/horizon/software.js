@@ -1,32 +1,11 @@
-/* Software page: OpticalModeler stage (entrance, parallax, pointer light), work-mode tabs, install-command
-   copy, and live GitHub star counts. Every motion is skipped for reduced motion; content works without JS. */
+/* Software page: OpticalModeler stage (entrance), work-mode tabs, install-command
+   copy, and the star counts running up (stars.js fetches them). Every motion is skipped for reduced motion; content works without JS. */
 (() => {
   'use strict';
   const om = document.querySelector('[data-om]');
   if (!om) return;
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
-  const fine = matchMedia('(hover: hover) and (pointer: fine)');
   const stage = om.querySelector('.om-stage');
-
-  // depth: the render drifts slightly slower than the page, and a light follows the pointer
-  if (!reduce.matches) {
-    let queued = false;
-    const drift = () => {
-      queued = false;
-      const r = stage.getBoundingClientRect();
-      if (r.bottom < 0 || r.top > innerHeight) return;
-      om.style.setProperty('--om-shift', (Math.max(-1, Math.min(1, r.top / innerHeight)) * 36).toFixed(1) + 'px');
-    };
-    addEventListener('scroll', () => { if (!queued) { queued = true; requestAnimationFrame(drift); } }, { passive: true });
-    drift();
-    if (fine.matches) {
-      stage.addEventListener('pointermove', (event) => {
-        const r = stage.getBoundingClientRect();
-        stage.style.setProperty('--mx', ((event.clientX - r.left) / r.width * 100).toFixed(1) + '%');
-        stage.style.setProperty('--my', ((event.clientY - r.top) / r.height * 100).toFixed(1) + '%');
-      });
-    }
-  }
 
   // work modes: an ARIA tab strip with a sliding indicator (all panels stay visible without JS)
   const modes = om.querySelector('[data-tabs]');
@@ -79,12 +58,8 @@
     });
   });
 
-  // live star counts (cached for the session); the static numbers in the page stay if GitHub is unreachable
+  // the star counts run up once, to the live number if stars.js has fetched it by then
   const counters = [...document.querySelectorAll('[data-stars]')];
-  const cacheKey = 'gh-stars-v1';
-  let cache = {};
-  try { cache = JSON.parse(sessionStorage.getItem(cacheKey) || '{}'); } catch { }
-  const fresh = (entry) => entry && Date.now() - entry.t < 3600e3;
   let counted = false;
   function countUp() {
     if (counted) return;
@@ -93,25 +68,10 @@
       const to = Number(el.textContent) || 0;
       if (reduce.matches || to < 10) return;
       const start = performance.now(), duration = 1400;
-      // aim at the live number if it arrives mid-count
       const tick = (now) => { const p = Math.min(1, (now - start) / duration); const target = Number(el.dataset.final) || to; el.textContent = Math.round(target * (1 - Math.pow(1 - p, 3))); if (p < 1) requestAnimationFrame(tick); };
       requestAnimationFrame(tick);
     });
   }
-  counters.forEach((el) => {
-    const repo = el.dataset.stars;
-    const apply = (n) => { if (Number.isFinite(n)) { el.dataset.final = String(n); el.textContent = String(n); } };
-    if (fresh(cache[repo])) { apply(cache[repo].n); return; }
-    fetch('https://api.github.com/repos/' + repo, { headers: { Accept: 'application/vnd.github+json' } })
-      .then((r) => (r.ok ? r.json() : null))
-      .then((data) => {
-        if (!data || typeof data.stargazers_count !== 'number') return;
-        apply(data.stargazers_count);
-        cache[repo] = { n: data.stargazers_count, t: Date.now() };
-        try { sessionStorage.setItem(cacheKey, JSON.stringify(cache)); } catch { }
-      })
-      .catch(() => { });
-  });
 
   // entrance: the copy resolves in and the beam draws once the stage is on screen.
   // Kept last: arriving through a page transition or with reduced motion runs it immediately,

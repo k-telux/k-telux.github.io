@@ -8,7 +8,7 @@ lede: Eight tracks I like, as FLAC files.
 
 
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/aplayer@1.10.1/dist/APlayer.min.css" integrity="sha384-tLMkTWh2pfXNWGFlUS0w1TFtRG5xZ9lPWFOooj+vDDLIL+xBGQU/voDBY5XE2lVh" crossorigin="anonymous">
-<link rel="stylesheet" href="/assets/horizon/music-player.css?v=aplayer-1">
+<link rel="stylesheet" href="/assets/horizon/music-player.css?v=aplayer-2">
 
 <section class="music-player" data-asset-base="/assets/music/" aria-label="Music collection">
 <img id="track-cover" src="/assets/music/Somniomancer.jpg" alt="Somniomancer cover art" width="320" height="320">
@@ -42,5 +42,5 @@ lede: Eight tracks I like, as FLAC files.
 
 <script src="https://cdn.jsdelivr.net/npm/aplayer@1.10.1/dist/APlayer.min.js" integrity="sha384-gdGYZwHnfJM54evoZhpO0s6ZF5BQiybkiyW7VXr+h5UfruuRL/aORyw+5+HZoU6e" crossorigin="anonymous" defer></script>
 <script src="/assets/js/music.js" defer></script>
-<script src="/assets/horizon/music-aplayer.js?v=aplayer-1" defer></script>
+<script src="/assets/horizon/music-aplayer.js?v=aplayer-3" defer></script>
 <script src="/assets/horizon/music-download.js?v=zip-2" defer></script>

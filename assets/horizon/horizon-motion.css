@@ -6,7 +6,7 @@
 a, button, summary, label { -webkit-tap-highlight-color: transparent; }
 .nav-menu > summary { transition: background-color .25s, border-color .25s, transform .25s var(--ease-out); }
 .nav-menu > summary:active { background: var(--surface); transform: scale(.97); }
-.scroll-progress { position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; transform-origin: 0 50%; transform: scaleX(var(--scroll, 0)); background: linear-gradient(90deg, #075b9f, #3d9be0 60%, #8fd0f5); pointer-events: none; }
+.scroll-progress { position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; transform-origin: 0 50%; transform: scaleX(0); will-change: transform; background: linear-gradient(90deg, #075b9f, #3d9be0 60%, #8fd0f5); pointer-events: none; }
 .site-header { transition: box-shadow .4s var(--ease-out), background-color .4s; }
 .site-header.is-scrolled { box-shadow: 0 10px 30px rgba(18, 38, 58, .07); }
 
@@ -35,7 +35,7 @@ a, button, summary, label { -webkit-tap-highlight-color: transparent; }
 /* attachments: an English control instead of the browser's localized file button */
 .file-picker { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; }
 .file-trigger { position: relative; display: inline-flex; }
-.file-trigger input[type=file] { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; font-size: 0; }
+.file-trigger input[type=file] { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: var(--cursor-link); font-size: 0; }
 .file-button { display: inline-flex; align-items: center; min-height: 44px; padding: 9px 16px; border: 1px solid #aeb4bd; border-radius: 999px; background: var(--page); font-size: 15px; font-weight: 500; color: var(--accent); transition: border-color .25s, background-color .25s, box-shadow .3s var(--ease-out); }
 .file-trigger:hover .file-button { border-color: var(--accent); background: #eef5fb; }
 .file-trigger input:focus-visible + .file-button { outline: 3px solid var(--accent); outline-offset: 4px; }
@@ -60,18 +60,15 @@ input[type=text]:focus-visible, input[type=email]:focus-visible, input[type=sear
 
 /* ---------- motion ---------- */
 @media (prefers-reduced-motion: no-preference) {
-  /* reveal: content resolves into focus rather than just fading */
-  .reveal-ready { opacity: 0; transform: translate3d(0, 18px, 0); filter: blur(6px); transition: opacity .8s var(--ease-out), transform .95s var(--ease-out), filter .8s var(--ease-out); transition-delay: var(--reveal-delay, 0ms); }
-  .reveal-ready.is-visible { opacity: 1; transform: none; filter: none; }
-  .horizon-timeline article.reveal-ready, .horizon-paper.reveal-ready { border-top-color: transparent; background: linear-gradient(var(--line), var(--line)) 0 0 / 0 1px no-repeat;
-    transition: opacity .8s var(--ease-out), transform .95s var(--ease-out), filter .8s var(--ease-out), background-size 1.2s var(--ease-out); transition-delay: var(--reveal-delay, 0ms); }
-  .horizon-paper.reveal-ready { background-image: linear-gradient(#cbd9e4, #cbd9e4); }
-  .horizon-timeline article.reveal-ready.is-visible, .horizon-paper.reveal-ready.is-visible { background-size: 100% 1px; }
+  /* reveal: a short rise and fade, begun just before the block comes into view. Only opacity and transform change, so it
+     costs nothing to paint and scrolling stays even. */
+  .reveal-ready { opacity: 0; transform: translate3d(0, 14px, 0); transition: opacity .45s ease-out, transform .6s var(--ease-out); transition-delay: var(--reveal-delay, 0ms); }
+  .reveal-ready.is-visible { opacity: 1; transform: none; }
 
   /* hero: an ambient light that follows the pointer, and one sweep of light across the name */
   .horizon-intro { position: relative; isolation: isolate; }
   .horizon-intro::before { content: ""; position: absolute; inset: -80px 0 0; z-index: -1; pointer-events: none;
-    background: radial-gradient(520px circle at var(--mx, 50%) var(--my, 42%), rgba(var(--glow-soft), .20), transparent 62%), radial-gradient(1100px 420px at 50% -10%, rgba(var(--glow), .07), transparent 70%);
+    background: radial-gradient(520px circle at 50% 42%, rgba(var(--glow-soft), .20), transparent 62%), radial-gradient(1100px 420px at 50% -10%, rgba(var(--glow), .07), transparent 70%);
     opacity: 0; animation: glow-in 1.6s var(--ease-out) .2s forwards; }
   @keyframes glow-in { to { opacity: 1; } }
   /* a single beam of light passes across the line about light; both lines are lit at once */
@@ -87,15 +84,15 @@ input[type=text]:focus-visible, input[type=email]:focus-visible, input[type=sear
   .button:active, .button-secondary:active { transform: translateY(0) scale(.97); box-shadow: 0 4px 10px rgba(var(--glow), .14); transition-duration: .08s; }
   .button::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(110deg, transparent 30%, rgba(255, 255, 255, .32) 50%, transparent 70%); transform: translateX(-120%); }
   .button:hover::after { transform: translateX(120%); transition: transform .9s var(--ease-out); }
-  .text-link { background: linear-gradient(currentColor, currentColor) 0 calc(100% - 9px) / 0 1px no-repeat; transition: color .25s, background-size .5s var(--ease-out); }
-  .text-link:hover { text-decoration: none; background-size: 100% 1px; }
+  .text-link { background: linear-gradient(currentColor, currentColor) 0 calc(100% - 9px) / 0 1px no-repeat; transition: color .25s, background-size .22s ease-in; }
+  .text-link:hover { text-decoration: none; background-size: 100% 1px; transition: color .25s, background-size .5s var(--ease-out); }
 
   /* cards: lift with a light that follows the pointer */
-  .horizon-research-card, .cv-research-card, .teaching-section, .cv-teaching, .cv-coursework { position: relative; isolation: isolate; transition: transform .55s var(--ease-out), box-shadow .55s var(--ease-out), border-color .3s; }
-  .horizon-research-card::before, .cv-research-card::before, .teaching-section::before, .cv-teaching::before, .cv-coursework::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none; opacity: 0; transition: opacity .45s;
+  .horizon-research-card, .cv-research-card, .teaching-section { position: relative; isolation: isolate; transition: transform .55s var(--ease-out), box-shadow .55s var(--ease-out), border-color .3s; }
+  .horizon-research-card::before, .cv-research-card::before, .teaching-section::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none; opacity: 0; transition: opacity .45s;
     background: radial-gradient(380px circle at var(--px, 50%) var(--py, 50%), rgba(var(--glow-soft), .22), transparent 60%); }
   .horizon-research-card:hover, .cv-research-card:hover { transform: translateY(-4px); box-shadow: 0 22px 44px rgba(18, 38, 58, .09), 0 0 0 1px rgba(var(--glow), .08); }
-  :is(.horizon-research-card, .cv-research-card, .teaching-section, .cv-teaching, .cv-coursework):hover::before { opacity: 1; }
+  :is(.horizon-research-card, .cv-research-card, .teaching-section):hover::before { opacity: 1; }
 
   /* rows: a tint sweeps in behind the row and the file label steps forward */
   .resource-row, .index-list > a { position: relative; isolation: isolate; }
@@ -111,7 +108,7 @@ input[type=text]:focus-visible, input[type=email]:focus-visible, input[type=sear
   .project-item details::details-content { block-size: 0; overflow: clip; transition: block-size .55s var(--ease-out), content-visibility .55s allow-discrete; }
   .project-item details[open]::details-content { block-size: auto; }
   .project-item details[open] .project-body { animation: body-in .5s var(--ease-out) .06s both; }
-  @keyframes body-in { from { opacity: 0; transform: translateY(10px); filter: blur(4px); } }
+  @keyframes body-in { from { opacity: 0; transform: translateY(10px); } }
   .expand-icon { transition: transform .5s var(--ease-out), color .3s; }
   .empty-state:not([hidden]) { animation: pop-in .5s var(--ease-out) both; }
   @keyframes pop-in { from { opacity: 0; transform: translateY(12px) scale(.98); } }
@@ -167,10 +164,12 @@ input[type=text]:focus-visible, input[type=email]:focus-visible, input[type=sear
   }
 }
 
+/* the light that follows the pointer (horizon-motion.js): one soft disc, painted once and then only moved */
+.pointer-light { position: absolute; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+.pointer-light > span { position: absolute; left: 0; top: 0; width: 640px; height: 640px; margin: -320px 0 0 -320px; border-radius: 50%; background: radial-gradient(closest-side, rgba(111, 227, 255, .16), rgba(111, 227, 255, 0)); will-change: transform; }
+
 /* arriving through a page transition: the snapshot already carries the motion, so skip second entrances */
 .cross-page-arrival .horizon-intro::before { animation: none; opacity: 1; }
-.cross-page-arrival .reveal-ready { filter: none; }
-.cross-page-arrival :is(.horizon-timeline article, .horizon-paper).reveal-ready { background-size: 100% 1px; transition: none; }
 
 @media (forced-colors: active) {
   .light-sweep { background: none; color: CanvasText; animation: none; }
@@ -206,11 +205,11 @@ input[type=text]:focus-visible, input[type=email]:focus-visible, input[type=sear
 .req { display: inline-block; width: 6px; height: 6px; margin-left: 6px; border-radius: 50%; background: var(--beam, var(--accent)); vertical-align: .45em; }
 
 /* gallery: the pointer says a picture opens; inside the viewer, arrows (or the arrow keys) step through the set */
-.gallery-image { cursor: zoom-in; }
+.gallery-image { cursor: var(--cursor-zoom); }
 .image-dialog form { justify-content: space-between; align-items: center; gap: 12px; }
 .dialog-steps { display: inline-flex; align-items: center; gap: 8px; }
 .dialog-steps[hidden] { display: none; }
-.dialog-step { width: 44px; height: 44px; border: 1px solid var(--line); border-radius: 50%; background: var(--surface); color: var(--ink); font-size: 18px; line-height: 1; cursor: pointer; }
+.dialog-step { width: 44px; height: 44px; border: 1px solid var(--line); border-radius: 50%; background: var(--surface); color: var(--ink); font-size: 18px; line-height: 1; cursor: var(--cursor-link); }
 .dialog-step:hover { border-color: var(--accent); color: var(--accent); }
 .dialog-step:active { transform: scale(.94); }
 .dialog-count { margin-left: 8px; font-size: 15px; color: var(--muted); font-variant-numeric: tabular-nums; }

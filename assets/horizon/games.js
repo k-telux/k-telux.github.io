@@ -558,24 +558,30 @@
       init(s) { s.pol = 0; s.m = 0; s.eps = 0; s.grab = false; s.done = false; s.best = 0; s.img = document.createElement('canvas'); s.img.width = s.img.height = this.N; this.calc(s); },
       demo(s) { s.pol = 1; s.eps = .6; this.calc(s); },
       calc(s) {
-        const NA = .95, TH = Math.asin(NA), N = this.N, HALF = 1.1, NT = 14, NP = 32, t0 = Math.asin(s.eps * NA), nn = N * N;
-        const re = [0, 1, 2].map(() => new Float64Array(nn)), im = [0, 1, 2].map(() => new Float64Array(nn)), I = new Float64Array(nn);
-        const cx = new Float64Array(N), sx = new Float64Array(N), cy = new Float64Array(N), sy = new Float64Array(N);
-        for (let a = 0; a < NT; a++) {
-          const th = t0 + (TH - t0) * (a + .5) / NT, st = Math.sin(th), ct = Math.cos(th), w = Math.sqrt(ct) * st * (TH - t0) / NT;
-          for (let b = 0; b < NP; b++) {
-            const ph = (b + .5) / NP * TAU, cp = Math.cos(ph), sp = Math.sin(ph);
-            // the pupil field split into its radial and azimuthal parts; the lens tilts the radial part towards the axis
-            const ar = s.pol === 0 ? cp : s.pol === 1 ? 1 : 0, aa = s.pol === 0 ? -sp : s.pol === 1 ? 0 : 1;
-            const v = [ar * ct * cp - aa * sp, ar * ct * sp + aa * cp, ar * st], pr = Math.cos(s.m * ph) * w, pi = Math.sin(s.m * ph) * w;
-            for (let i = 0; i < N; i++) { const x = (i / (N - 1) * 2 - 1) * HALF, kx = TAU * st * cp * x, ky = TAU * st * sp * x; cx[i] = Math.cos(kx); sx[i] = Math.sin(kx); cy[i] = Math.cos(ky); sy[i] = Math.sin(ky); }
-            for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
-              const er = cx[i] * cy[j] - sx[i] * sy[j], ei = sx[i] * cy[j] + cx[i] * sy[j], qr = er * pr - ei * pi, qi = er * pi + ei * pr, k = j * N + i;
-              for (let c = 0; c < 3; c++) { re[c][k] += v[c] * qr; im[c][k] += v[c] * qi; }
-            }
+        const NA = .95, TH = Math.asin(NA), N = this.N, HALF = 1.1, NT = 14, C = (N - 1) / 2, t0 = Math.asin(s.eps * NA), m = s.m, I = new Float64Array(N * N);
+        // Around the pupil the sum of plane waves is a Bessel function, so only the cone angle is left to add up, and
+        // the intensity at distance r and angle ψ from the axis is u(r) + v(r) cos 2ψ: an eighth of the picture gives the rest.
+        const J = [0, 0, 0, 0], jn = (n) => (n < 0 && n % 2 ? -J[-n] : J[Math.abs(n)]);
+        const at = (r) => {
+          let p = 0, q1 = 0, q2 = 0, z1 = 0, z2 = 0;
+          for (let a = 0; a < NT; a++) {
+            const th = t0 + (TH - t0) * (a + .5) / NT, st = Math.sin(th), ct = Math.cos(th), w = Math.sqrt(ct) * st, x = TAU * st * r;
+            if (x) { // J₀…J₃(x) by downward recurrence, scaled with 1 = J₀ + 2(J₂ + J₄ + …)
+              let hi = 0, lo = 1e-30, sum = 0;
+              for (let n = 24; n > 0; n--) { const v = 2 * n / x * lo - hi; hi = lo; lo = v; if (n < 5) J[n - 1] = v; if (n % 2) sum += n > 1 ? 2 * v : v; }
+              for (let n = 0; n < 4; n++) J[n] /= sum;
+            } else { J[0] = 1; J[1] = J[2] = J[3] = 0; }
+            // the field across the axis (p, q) and along it (z); the lens tilts the radial part of the light towards the axis
+            if (s.pol === 0) { p += w * (ct + 1) / 2 * jn(m); q1 += w * (ct - 1) / 2 * jn(m + 2); q2 += w * (ct - 1) / 2 * jn(m - 2); z1 += w * st / 2 * jn(m + 1); z2 += w * st / 2 * jn(m - 1); }
+            else { const g = s.pol === 1 ? w * ct : w; q1 += g * jn(m + 1); q2 += g * jn(m - 1); if (s.pol === 1) z1 += w * st * jn(m); }
           }
+          return [p * p + (q1 * q1 + q2 * q2) / 2 + z1 * z1 + z2 * z2, -p * (q1 + q2) - 2 * z1 * z2];
+        };
+        let max = 0;
+        for (let i = 0; i <= C; i++) for (let j = 0; j <= i; j++) {
+          const [u, v] = at(Math.hypot(i, j) / C * HALF), t = v * (i * i - j * j) / (i * i + j * j || 1); max = Math.max(max, u + Math.abs(t));
+          for (const a of [i, -i]) for (const b of [j, -j]) { I[(C + b) * N + C + a] = u + t; I[(C + a) * N + C + b] = u - t; }
         }
-        let max = 0; for (let k = 0; k < nn; k++) { I[k] = re[0][k] ** 2 + im[0][k] ** 2 + re[1][k] ** 2 + im[1][k] ** 2 + re[2][k] ** 2 + im[2][k] ** 2; if (I[k] > max) max = I[k]; }
         // the area above half maximum, counted on a 4× finer grid; its outline is kept for the picture
         const U = 4, M = (N - 1) * U, mask = new Uint8Array(M * M); let cnt = 0;
         for (let j = 0; j < M; j++) for (let i = 0; i < M; i++) {
@@ -587,7 +593,7 @@
         for (let j = 1; j < M - 1; j++) for (let i = 1; i < M - 1; i++) if (mask[j * M + i] && !(mask[j * M + i - 1] && mask[j * M + i + 1] && mask[(j - 1) * M + i] && mask[(j + 1) * M + i])) s.edge.push((i + .5) / M, (j + .5) / M);
         s.area = cnt * (2 * HALF / M) ** 2; s.kept = 1 - s.eps * s.eps;
         const g = s.img.getContext('2d'), d = g.createImageData(N, N), stops = [[11, 16, 22], [74, 62, 150], [111, 227, 255], [255, 255, 255]];
-        for (let k = 0; k < nn; k++) { const u = Math.sqrt(I[k] / max) * 3, a = Math.min(2, u | 0), f = u - a, p = stops[a], q = stops[a + 1]; for (let c = 0; c < 3; c++) d.data[k * 4 + c] = p[c] + (q[c] - p[c]) * f; d.data[k * 4 + 3] = 255; }
+        for (let k = 0; k < N * N; k++) { const u = Math.sqrt(I[k] / max) * 3, a = Math.min(2, u | 0), f = u - a, p = stops[a], q = stops[a + 1]; for (let c = 0; c < 3; c++) d.data[k * 4 + c] = p[c] + (q[c] - p[c]) * f; d.data[k * 4 + 3] = 255; }
         g.putImageData(d, 0, 0);
       },
       draw(s, ctx) {
@@ -1001,33 +1007,44 @@
 
   // The still frame: the game is set up, run for a second into a throwaway 2 px canvas so that it has settled, and
   // its last frame is drawn once. Nothing animates on the page itself.
+  const fail = (p, err) => { // a broken game steps aside for its SVG drawing
+    p.dead = true; p.canvas.remove(); p.name.remove(); p.play.remove(); p.thumb.classList.remove('is-live', 'has-game'); console.error(err);
+  };
+  const settle = (p) => { // one step of it; true when the game has settled
+    if (!p.s) { p.s = fresh(p.game, true); p.game.init(p.s); if (p.game.demo) p.game.demo(p.s); p.steps = 0; }
+    else if (p.steps < 30) { p.steps++; p.s.t += 1 / 30; paint(p.s, blank, 1, 1, 0, 0, 1 / 30); }
+    return p.steps === 30;
+  };
   const draw = (p) => {
     const r = { width: p.thumb.clientWidth, height: p.thumb.clientHeight }; if (p.dead || !r.width || !r.height) return;
     const dpr = Math.min(2, devicePixelRatio || 1), TOP = 30, k = Math.min(r.width / W, (r.height - TOP) / H); // the strip along the top belongs to the name and the button
     p.canvas.width = Math.round(r.width * dpr); p.canvas.height = Math.round(r.height * dpr);
     try {
-      if (!p.s) {
-        p.s = fresh(p.game, true); p.game.init(p.s); if (p.game.demo) p.game.demo(p.s);
-        for (let i = 0; i < 30; i++) { p.s.t += 1 / 30; paint(p.s, blank, 1, 1, 0, 0, 1 / 30); }
-      }
+      while (!settle(p));
       paint(p.s, p.ctx, k, dpr, (r.width - W * k) / 2, TOP + (r.height - TOP - H * k) / 2, 0);
-    } catch (err) { // a broken game steps aside for its SVG drawing
-      p.dead = true; p.canvas.remove(); p.name.remove(); p.play.remove(); p.thumb.classList.remove('is-live', 'has-game'); console.error(err); return;
-    }
+    } catch (err) { fail(p, err); return; }
     p.w = r.width; p.h = r.height;
     if (!p.ready) { p.ready = true; p.thumb.prepend(p.canvas); p.thumb.classList.add('is-live'); }
   };
-  // stills are built one per frame, so a page of them never blocks in one long task
-  const queue = [];
-  const drain = () => { const p = queue.shift(); if (p && !p.ready) draw(p); if (queue.length) requestAnimationFrame(drain); };
+  // Nearly all of a still is preparation, so it is done well before the card scrolls into view, between frames and a
+  // few milliseconds at a time: no frame has to wait for it. The picture itself then gets a turn of its own.
+  const queue = [], later = window.requestIdleCallback ? (f) => requestIdleCallback(f, { timeout: 100 }) : (f) => requestAnimationFrame(() => setTimeout(f));
+  let booked = false;
+  const next = () => { if (queue.length && !booked) { booked = true; later(work); } };
+  const work = () => {
+    const p = queue[0], until = performance.now() + 5; booked = false;
+    if (p.settled) { draw(p); queue.shift(); }
+    else try { while (!(p.settled = settle(p)) && performance.now() < until); } catch (err) { fail(p, err); queue.shift(); }
+    next();
+  };
   const find = (el) => posters.find((p) => p.thumb === el);
-  const io = new IntersectionObserver((entries) => entries.forEach((e) => {
-    const p = find(e.target); if (!p || !e.isIntersecting || p.ready || p.dead || queue.includes(p)) return;
-    queue.push(p); if (queue.length > 1) return;
-    // a still below the fold when the page arrives by a transition is built once that has finished
-    const r = p.thumb.getBoundingClientRect(), arrival = window.horizonArrival, begin = () => requestAnimationFrame(drain);
-    if (arrival && !(r.bottom > 0 && r.top < innerHeight)) arrival.then(begin); else begin();
-  }), { rootMargin: '300px' });
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach((e) => { const p = find(e.target); if (p && e.isIntersecting && !p.ready && !p.dead && !queue.includes(p)) queue.push(p); });
+    if (!queue.length) return;
+    // a still below the fold when the page arrives by a transition waits until that has finished
+    const r = queue[0].thumb.getBoundingClientRect(), arrival = window.horizonArrival;
+    if (arrival && !(r.bottom > 0 && r.top < innerHeight)) arrival.then(next); else next();
+  }, { rootMargin: '1200px 0px' });
   const ro = new ResizeObserver((entries) => entries.forEach((e) => {
     const p = find(e.target); if (!p || !p.ready) return;
     if (Math.abs(p.thumb.clientWidth - p.w) >= 1 || Math.abs(p.thumb.clientHeight - p.h) >= 1) draw(p);

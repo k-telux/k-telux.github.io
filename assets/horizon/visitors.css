@@ -4,7 +4,7 @@
 .visitor-heading p{margin:0;color:var(--muted);font-size:17px}
 .visitor-switch{display:flex;flex-shrink:0;border:1px solid #dbe3e8;border-radius:999px;padding:4px;margin:0;background:#fff}
 .visitor-switch legend{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-.visitor-switch label{position:relative;cursor:pointer}
+.visitor-switch label{position:relative;cursor:var(--cursor-link)}
 .visitor-switch input{position:absolute;width:1px;height:1px;opacity:0}
 .visitor-switch span{display:block;min-width:78px;padding:10px 18px;text-align:center;border-radius:999px;font-size:16px;font-weight:600;transition:background .2s,color .2s,box-shadow .2s}
 .visitor-switch input:checked+span{background:#163e52;color:#fff;box-shadow:0 2px 6px #173f5220}

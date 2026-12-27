@@ -6,7 +6,7 @@ kicker: ELSEWHERE / VISITOR MAP
 lede: Where visitors to this site come from.
 ---
 
-<link rel="stylesheet" href="/assets/horizon/visitors.css">
+<link rel="stylesheet" href="/assets/horizon/visitors.css?v=2">
 <section class="visitor-map" aria-label="Visitor map">
   <div class="visitor-heading">
   <fieldset class="visitor-switch"><legend class="visually-hidden">Visitor visualization</legend><label><input type="radio" name="visitor-view" value="globe" checked><span>Globe</span></label><label><input type="radio" name="visitor-view" value="map"><span>Map</span></label></fieldset></div>

@@ -1,6 +1,7 @@
 /* Home page: the research cards carry a still frame of a small physics game (games.js), the paper, timeline and
    "Beyond the lab" entries answer the pointer, and the landscape photographs sit behind the hero.
-   Apart from the hero's slow crossfade, everything here moves on hover only. */
+   Apart from the hero's slow crossfade, everything here moves on hover only, and nothing moves that has to be painted
+   again for each frame. */
 .project-defs { position: absolute; width: 0; height: 0; overflow: hidden; }
 /* the page ends on its last tinted section, which runs straight into the footer */
 .design--horizon[data-page='/'] .site-footer { margin-top: 0; }
@@ -20,54 +21,76 @@
   .design--horizon .horizon-research-card p { margin-bottom: 18px; }
 }
 
-/* "Beyond the lab": a small glyph for each entry */
-.design--horizon .horizon-outside-grid article { position: relative; }
-.design--horizon .horizon-outside-grid h3 { padding-right: 56px; }
-.outside-glyph { position: absolute; top: 26px; right: 0; width: 40px; height: 40px; }
+/* "Beyond the lab": code on the left, everything else on the right. Each row is one link; side by side, the two lists
+   share their rows, so that they read straight across even where a note runs to a second line. */
+@media (min-width: 641px) {
+  .design--horizon .horizon-outside-grid { grid-template-rows: auto repeat(3, auto); row-gap: 0; }
+  .outside-col { display: grid; grid-row: span 4; grid-template-rows: subgrid; }
+  .outside-rows { display: grid; grid-row: span 3; grid-template-rows: subgrid; }
+  .outside-rows li { display: grid; }
+}
+.outside-head { display: flex; align-items: center; justify-content: space-between; gap: 24px; min-height: 44px; margin-bottom: 10px; }
+.design--horizon[data-page="/"] .outside-head h3 { margin: 0; font: 600 17px/1.4 var(--font); letter-spacing: 0; color: var(--label); }
+.outside-rows { margin: 0; padding: 0; list-style: none; border-bottom: 1px solid #cbd7e0; }
+.outside-rows a { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) 40px; align-content: center; align-items: center; gap: 4px 20px; min-height: 112px; padding: 20px 0; border-top: 1px solid #cbd7e0; color: inherit; text-decoration: none; }
+.outside-rows h4 { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin: 0; font-family: var(--display); font-size: 25px; font-weight: 650; line-height: 1.3; letter-spacing: -.02em; color: var(--ink); }
+.outside-rows p { margin: 0; color: var(--muted); font-size: 17px; line-height: 1.5; }
+/* set like the research directions at the top of the page */
+.outside-stars { padding: 4px 10px; border-radius: 999px; background: color-mix(in srgb, var(--accent) 11%, transparent); color: var(--ink); font: 600 15px/1.35 var(--font); letter-spacing: 0; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.outside-stars b { font-weight: inherit; }
+.outside-end { grid-area: 1 / 2 / span 2; justify-self: end; color: var(--accent); font-size: 20px; line-height: 1; }
+.outside-glyph { width: 38px; height: 38px; }
 .outside-glyph svg { display: block; width: 100%; height: 100%; overflow: visible; }
-.glyph-ring, .glyph-blades path { fill: none; stroke-width: 1.6; stroke-linecap: round; }
-.glyph-aperture .glyph-ring, .glyph-aperture .glyph-blades path { stroke: url(#glyph-beam-a); }
+.glyph-ring, .glyph-blades path { fill: none; stroke: url(#glyph-beam); stroke-width: 1.6; stroke-linecap: round; }
 .glyph-blades { transform-origin: 20px 20px; transform-box: view-box; }
 .glyph-light { fill: #8f62ff; opacity: 0; transform-origin: 20px 20px; transform-box: view-box; }
-.glyph-bars rect { fill: url(#glyph-beam-b); transform-origin: 50% 100%; transform-box: fill-box; }
-.outside-glyph svg > :not(defs) { opacity: .7; }
+.glyph-bars rect, .glyph-lines rect { fill: url(#glyph-beam); transform-box: fill-box; }
+.glyph-bars rect { transform-origin: 50% 100%; } .glyph-lines rect { transform-origin: 0 50%; }
+.outside-glyph svg > * { opacity: .7; }
+.outside-glyph svg > .glyph-light { opacity: 0; }
 
 @media (prefers-reduced-motion: no-preference) {
   /* paper and timeline rows: a beam runs along the top edge, the date takes the beam colours, the text leans in */
   .horizon-paper, .horizon-timeline article { position: relative; }
-  .horizon-paper::after, .horizon-timeline article::after { content: ""; position: absolute; left: 0; right: 0; top: -1px; height: 2px; border-radius: 2px; pointer-events: none;
-    background: var(--beam); transform: scaleX(0); transform-origin: 0 50%; transition: transform .8s var(--ease-out); }
-  .horizon-paper:hover::after, .horizon-timeline article:hover::after { transform: none; }
+  .horizon-paper::after, .horizon-timeline article::after, .outside-rows a::after { content: ""; position: absolute; left: 0; right: 0; top: -1px; height: 2px; border-radius: 2px; pointer-events: none;
+    background: var(--beam); transform: scaleX(0); transform-origin: 0 50%; transition: transform .24s ease-in; }
+  :is(.horizon-paper, .horizon-timeline article, .outside-rows a):hover::after { transform: none; transition: transform .7s var(--ease-out); }
   .horizon-timeline article > div, .horizon-paper-copy { transition: transform .6s var(--ease-out); }
   .horizon-timeline article:hover > div, .horizon-paper:hover .horizon-paper-copy { transform: translateX(8px); }
   .horizon-timeline .horizon-date, .horizon-paper-meta p { transition: color .3s; }
   .horizon-timeline article:hover .horizon-date, .horizon-paper:hover .horizon-paper-meta p {
     color: transparent; background: var(--beam); -webkit-background-clip: text; background-clip: text; }
 
-  /* "Beyond the lab": the line above each entry lights up, the aperture turns open, the equaliser plays */
-  .design--horizon .horizon-outside-grid article::after { content: ""; position: absolute; left: 0; right: 0; top: -1px; height: 2px; border-radius: 2px; pointer-events: none;
-    background: var(--beam); transform: scaleX(0); transform-origin: 0 50%; transition: transform .8s var(--ease-out); }
-  .design--horizon .horizon-outside-grid article:hover::after { transform: none; }
-  .outside-glyph svg > :not(defs) { transition: opacity .3s; }
-  .horizon-outside-grid article:hover .outside-glyph svg > :not(defs) { opacity: 1; }
-  .glyph-blades { transition: transform 1.1s var(--ease-out); }
-  .horizon-outside-grid article:hover .glyph-blades { transform: rotate(60deg) scale(.92); }
-  .glyph-light { transition: opacity .6s, transform 1.1s var(--ease-out); transform: scale(.3); }
-  .horizon-outside-grid article:hover .glyph-light { opacity: .22; transform: scale(1); }
-  .horizon-outside-grid article:hover .glyph-bars rect { animation: glyph-eq .9s ease-in-out calc(var(--i) * -.23s) infinite alternate; }
+  /* "Beyond the lab": the name takes the link colour, the arrow leaves, the aperture turns open, the equaliser plays and
+     a line of the blog is written */
+  .outside-rows h4, .outside-end { transition: color .25s, transform .5s var(--ease-out); }
+  .outside-rows a:hover h4 { color: var(--accent); }
+  .outside-rows a:hover .outside-end:not(.outside-glyph) { transform: translate(3px, -3px); }
+  .outside-glyph svg > * { transition: opacity .3s; }
+  .outside-rows a:hover .outside-glyph svg > * { opacity: 1; }
+  .glyph-blades { transition: opacity .3s, transform 1.1s var(--ease-out) !important; }
+  .outside-rows a:hover .glyph-blades { transform: rotate(60deg) scale(.92); }
+  .outside-glyph svg > .glyph-light { transition: opacity .6s, transform 1.1s var(--ease-out); transform: scale(.3); }
+  .outside-rows a:hover .outside-glyph svg > .glyph-light { opacity: .22; transform: scale(1); }
+  .outside-rows a:hover .glyph-bars rect { animation: glyph-eq .9s ease-in-out calc(var(--i) * -.23s) infinite alternate; }
+  .outside-rows a:hover .glyph-lines rect:not(.glyph-caret) { animation: glyph-write .5s var(--ease-out) calc(var(--i) * .16s) both; }
+  .outside-rows a:hover .glyph-caret { animation: glyph-caret 1s steps(1) .7s infinite; }
+  @keyframes glyph-write { from { transform: scaleX(0); } }
+  @keyframes glyph-caret { 50% { opacity: 0; } }
   @keyframes glyph-eq { 0% { transform: scaleY(.35); } 50% { transform: scaleY(1.1); } 100% { transform: scaleY(.6); } }
 }
-@media (max-width: 640px) { .outside-glyph { top: 24px; width: 34px; height: 34px; } }
+@media (max-width: 640px) { .outside-rows a { min-height: 0; } .outside-glyph { width: 34px; height: 34px; } }
 
-/* hero: the landscape photographs as a faint backdrop that rises toward the bottom edge, like a horizon,
-   with a veil behind the text */
+/* hero: the landscape photographs as a faint backdrop that rises toward the bottom edge, like a horizon, with a veil
+   behind the text. The photographs are whole; what fades them is one gradient of the page's white laid over them. (A mask
+   and an opacity on the group look the same, but are worked out again for every frame that moves.) */
 .design--horizon .horizon-intro.has-backdrop { position: relative; isolation: isolate; padding: 96px 0 150px; }
-.hero-backdrop { position: absolute; inset: 0; z-index: -2; overflow: hidden; pointer-events: none; opacity: .42;
-  -webkit-mask-image: linear-gradient(to bottom, rgba(0, 0, 0, .12), rgba(0, 0, 0, .5) 45%, #000 78%, transparent);
-  mask-image: linear-gradient(to bottom, rgba(0, 0, 0, .12), rgba(0, 0, 0, .5) 45%, #000 78%, transparent); }
+.hero-backdrop { position: absolute; inset: 0; z-index: -2; overflow: hidden; pointer-events: none; }
+.hero-backdrop::after { content: ""; position: absolute; inset: 0; z-index: 2; background: linear-gradient(to bottom, rgba(255, 255, 255, .95), rgba(255, 255, 255, .79) 45%, rgba(255, 255, 255, .58) 78%, #fff); }
 .hero-backdrop picture, .hero-backdrop img { position: absolute; inset: 0; width: 100%; height: 100%; }
 .hero-backdrop img { object-fit: cover; object-position: 50% 62%; opacity: 0; }
 .hero-backdrop img.is-on { opacity: 1; }
+.hero-backdrop picture.is-top { z-index: 1; }
 /* the veil belongs to the text block, so the copy keeps its contrast at every width and over every photograph */
 .horizon-intro.has-backdrop .horizon-intro-copy { position: relative; }
 .horizon-intro.has-backdrop .horizon-intro-copy::before { content: ""; position: absolute; inset: -56px 0 -44px; z-index: -1; pointer-events: none;
@@ -79,21 +102,24 @@
 }
 .design--horizon .horizon-intro.has-backdrop .horizon-bio { color: #3f4954; }
 .design--horizon .horizon-intro.has-backdrop .horizon-bio a { text-decoration-color: #8b9aa8; }
-.horizon-intro.has-backdrop .button-secondary { background: rgba(255, 255, 255, .78); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+.horizon-intro.has-backdrop .button-secondary { background: rgba(255, 255, 255, .84); }
 @media (max-width: 640px) {
   .design--horizon .horizon-intro.has-backdrop { padding: 48px 0 150px; }
   /* on a phone the text fills the block to its corners, so the veil is a soft-edged panel, not an ellipse */
   .horizon-intro.has-backdrop .horizon-intro-copy::before { inset: -22px -6px -18px; border-radius: 36px; background: rgba(255, 255, 255, .9); filter: blur(16px); }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .hero-backdrop img { transition: opacity 2.6s ease; }
-  .hero-backdrop img.is-drift { animation: hero-drift 14s ease-out both; }
-  @keyframes hero-drift { from { transform: scale(1.07); } to { transform: scale(1); } }
+  /* only the photograph coming in is animated, over the one it replaces */
+  .hero-backdrop .is-top img { transition: opacity 2.2s ease; }
 }
 
-/* the first screen: its two sentences are read before anything else, so they are set larger */
-.design--horizon .horizon-intro .horizon-lede { max-width: 860px; margin-bottom: 24px; font-size: 33px; line-height: 1.32; }
+/* the first screen: the quotation in the display serif, whose it is in small beneath, then who I am. Both are read before
+   anything else, so they are set larger than the rest of the page. */
+.horizon-quote { margin: 0 0 30px; }
+.horizon-quote blockquote { margin: 0; }
+.design--horizon .horizon-intro .horizon-lede { max-width: 860px; margin: 0 auto 8px; font-family: var(--display); font-size: 38px; font-weight: 500; line-height: 1.26; letter-spacing: -.015em; text-wrap: balance; }
+.horizon-quote figcaption { color: var(--label); font-size: 17px; line-height: 1.5; }
 .design--horizon .horizon-intro .horizon-bio { max-width: 820px; font-size: 21px; line-height: 1.62; }
 .design--horizon .horizon-intro .horizon-actions { margin-top: 32px; }
-@media (max-width: 1000px) { .design--horizon .horizon-intro .horizon-lede { font-size: 30px; } .design--horizon .horizon-intro .horizon-bio { font-size: 20px; } }
-@media (max-width: 720px) { .design--horizon .horizon-intro .horizon-lede { font-size: 27px; } .design--horizon .horizon-intro .horizon-bio { font-size: 19.5px; } }
+@media (max-width: 1000px) { .design--horizon .horizon-intro .horizon-lede { font-size: 34px; } .design--horizon .horizon-intro .horizon-bio { font-size: 20px; } }
+@media (max-width: 720px) { .horizon-quote { margin-bottom: 26px; } .design--horizon .horizon-intro .horizon-lede { font-size: 30px; } .horizon-quote figcaption { font-size: 16px; } .design--horizon .horizon-intro .horizon-bio { font-size: 19.5px; } }

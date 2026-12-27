@@ -54,6 +54,10 @@
   ap.on('ended', () => playing(false));
   show(ap.list.index || 0);
 
+  // APlayer leaves its icon buttons without names
+  mount.querySelector('.aplayer-icon-volume-down')?.setAttribute('aria-label', 'Mute or unmute');
+  mount.querySelector('.aplayer-icon-menu')?.setAttribute('aria-label', 'Show or hide the track list');
+
   // the large cover doubles as a play/pause control
   cover.setAttribute('role', 'button');
   cover.tabIndex = 0;

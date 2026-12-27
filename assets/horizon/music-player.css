@@ -1,7 +1,7 @@
 /* APlayer dressed in Horizon: the large cover and heading carry the track identity, APlayer supplies
    transport, seeking, volume, play order and the playlist. Scoped to .music-player to outrank APlayer.css. */
 .music-player.has-aplayer { align-items: start; }
-.music-player.has-aplayer #track-cover { cursor: pointer; transition: transform .8s cubic-bezier(.16, 1, .3, 1), box-shadow .8s cubic-bezier(.16, 1, .3, 1), filter .3s; }
+.music-player.has-aplayer #track-cover { cursor: var(--cursor-link); transition: transform .8s cubic-bezier(.16, 1, .3, 1), box-shadow .8s cubic-bezier(.16, 1, .3, 1), filter .3s; }
 .music-player.has-aplayer #track-cover:hover { filter: brightness(1.04); }
 .music-player.has-aplayer #track-cover:focus-visible { outline: 3px solid var(--accent); outline-offset: 5px; }
 .music-player.has-aplayer h2 { margin-bottom: 8px; }
@@ -56,3 +56,6 @@
 .music-player .download-all .download-meta { font-weight: 400; color: var(--muted); font-size: 15px; }
 .music-player .download-all[aria-busy=true] .download-meta { display: none; }
 .music-player #download-status { margin-top: 12px; font-variant-numeric: tabular-nums; }
+/* APlayer sets a pointer on every control, some with !important: hand them all the site's own */
+#aplayer :is(.aplayer-icon, .aplayer-pic, .aplayer-bar-wrap, .aplayer-volume-wrap, .aplayer-list li), #aplayer :is(.aplayer-icon, .aplayer-bar-wrap, .aplayer-volume-wrap, .aplayer-list li) * { cursor: var(--cursor-link) !important; }
+#aplayer :is(.aplayer-music, .aplayer-lrc-contents) { cursor: var(--cursor); }

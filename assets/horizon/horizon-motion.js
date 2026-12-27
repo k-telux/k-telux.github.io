@@ -20,7 +20,7 @@
     const sync = () => {
       queued = false;
       const max = root.scrollHeight - innerHeight;
-      header.style.setProperty('--scroll', max > 0 ? Math.min(1, scrollY / max).toFixed(4) : '0');
+      bar.style.transform = `scaleX(${max > 0 ? Math.min(1, scrollY / max).toFixed(4) : 0})`;
       header.classList.toggle('is-scrolled', scrollY > 8);
     };
     const request = () => { if (!queued) { queued = true; requestAnimationFrame(sync); } };
@@ -29,27 +29,29 @@
     sync();
   }
 
-  // Light that follows the pointer: the hero glow eases toward the cursor, cards track it directly.
-  const hero = document.querySelector('.horizon-intro');
-  if (hero && finePointer.matches) {
-    let target = { x: 50, y: 42 }, current = { x: 50, y: 42 }, frame = 0;
-    const step = () => {
-      current.x += (target.x - current.x) * 0.08;
-      current.y += (target.y - current.y) * 0.08;
-      hero.style.setProperty('--mx', current.x.toFixed(2) + '%');
-      hero.style.setProperty('--my', current.y.toFixed(2) + '%');
-      frame = Math.abs(target.x - current.x) + Math.abs(target.y - current.y) > 0.05 ? requestAnimationFrame(step) : 0;
+  // Light that follows the pointer. On the two dark or photographic stages it is a disc of its own that is only ever moved,
+  // so the stage behind it is never painted again; it eases toward the pointer at the same pace on any display.
+  const stage = document.querySelector('.horizon-intro, .om-stage');
+  if (stage && finePointer.matches && moving()) {
+    const box = document.createElement('span'), disc = document.createElement('span');
+    box.className = 'pointer-light'; box.setAttribute('aria-hidden', 'true'); box.append(disc);
+    stage.prepend(box); stage.classList.add('has-light');
+    const rest = stage.matches('.om-stage') ? [.7, .4] : [.5, .42];
+    let size = [0, 0], at = null, to = null, frame = 0, last = 0;
+    const place = () => { disc.style.transform = `translate3d(${at[0].toFixed(1)}px, ${at[1].toFixed(1)}px, 0)`; };
+    const step = (now) => {
+      const k = 1 - Math.exp(-Math.min(50, now - last) / 190); last = now;
+      at = [at[0] + (to[0] - at[0]) * k, at[1] + (to[1] - at[1]) * k]; place();
+      frame = Math.abs(to[0] - at[0]) + Math.abs(to[1] - at[1]) > .5 ? requestAnimationFrame(step) : 0;
     };
-    hero.addEventListener('pointermove', (event) => {
-      if (!moving()) return;
-      const r = hero.getBoundingClientRect();
-      target = { x: ((event.clientX - r.left) / r.width) * 100, y: ((event.clientY - r.top) / r.height) * 100 };
-      if (!frame) frame = requestAnimationFrame(step);
-    });
-    hero.addEventListener('pointerleave', () => { target = { x: 50, y: 42 }; if (!frame && moving()) frame = requestAnimationFrame(step); });
+    const go = (x, y) => { to = [x, y]; if (!frame && moving()) { last = performance.now(); frame = requestAnimationFrame(step); } };
+    const home = () => go(size[0] * rest[0], size[1] * rest[1]);
+    new ResizeObserver(([entry]) => { size = [entry.contentRect.width, box.offsetHeight]; if (!at) { at = [size[0] * rest[0], size[1] * rest[1]]; place(); } else home(); }).observe(stage);
+    stage.addEventListener('pointermove', (event) => { const r = box.getBoundingClientRect(); go(event.clientX - r.left, event.clientY - r.top); }, { passive: true });
+    stage.addEventListener('pointerleave', home);
   }
   if (finePointer.matches) {
-    const cards = '.horizon-research-card, .cv-research-card, .teaching-section, .cv-teaching, .cv-coursework, .project-item';
+    const cards = '.horizon-research-card, .cv-research-card, .teaching-section';
     document.addEventListener('pointermove', (event) => {
       const card = event.target.closest && event.target.closest(cards);
       if (!card) return;

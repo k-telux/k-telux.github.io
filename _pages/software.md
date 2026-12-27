@@ -7,8 +7,8 @@ lede: OpticalModeler builds editable 3D optical benches from a schematic or lab 
 card: software
 ---
 
-<link rel="stylesheet" href="/assets/horizon/software.css?v=software-2">
-<link rel="stylesheet" href="/assets/horizon/tools.css?v=tools-3">
+<link rel="stylesheet" href="/assets/horizon/software.css?v=software-3">
+<link rel="stylesheet" href="/assets/horizon/tools.css?v=tools-4">
 
 <nav class="page-links" aria-label="On this page"><a href="#optical-modeler">OpticalModeler</a><a href="#skills">More Agent Skills</a><a href="#try">Try it in the browser</a><a href="#projects">Smaller projects</a></nav>
 
@@ -21,10 +21,10 @@ card: software
       <p class="om-kicker"><span class="om-pulse" aria-hidden="true"></span>Agent Skill for coding agents · v2.1.0</p>
       <h2 id="om-title">OpticalModeler</h2>
       <p class="om-tagline">Build an <span>editable optical bench</span> in Blender</p>
-      <svg class="om-beam" viewBox="0 0 600 24" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="om-beam-gradient" gradientUnits="userSpaceOnUse" x1="0" y1="12" x2="600" y2="12"><stop offset="0" stop-color="#6fe3ff"/><stop offset=".55" stop-color="#b48cff"/><stop offset="1" stop-color="#ff6f7d"/></linearGradient></defs><path class="om-beam-line" d="M0 12 H600" pathLength="1"/><circle class="om-photon" r="3.5" cy="12" cx="0"/></svg>
+      <span class="om-beam" aria-hidden="true"><svg viewBox="0 0 600 24" preserveAspectRatio="none"><defs><linearGradient id="om-beam-gradient" gradientUnits="userSpaceOnUse" x1="0" y1="12" x2="600" y2="12"><stop offset="0" stop-color="#6fe3ff"/><stop offset=".55" stop-color="#b48cff"/><stop offset="1" stop-color="#ff6f7d"/></linearGradient></defs><path class="om-beam-line" d="M0 12 H600" pathLength="1"/></svg><i class="om-photon"></i></span>
       <p class="om-lede">Give your coding agent a schematic or photos of a setup. OpticalModeler guides it to a 3D model you can edit, traces the light through every opening, follows each mount down to the table, and lists what still has to be measured.</p>
       <ul class="om-stats" aria-label="Repository facts">
-        <li><span aria-hidden="true">★</span> <b data-stars="k-telux/OpticalModeler">137</b> stars</li>
+        <li><span aria-hidden="true">★</span> <b data-stars="k-telux/OpticalModeler">145</b> stars</li>
         <li>Python</li><li>Blender</li><li>MIT license</li>
       </ul>
       <div class="om-actions">
@@ -156,6 +156,7 @@ card: software
   </div>
 </section>
 
-<script src="/assets/horizon/software.js?v=software-2" defer></script>
+<script src="/assets/horizon/stars.js?v=stars-1" defer></script>
+<script src="/assets/horizon/software.js?v=software-3" defer></script>
 <script src="/assets/horizon/tools/moire.js?v=tools-3" defer></script>
 <script src="/assets/horizon/tools/formula-studio.js?v=tools-1" defer></script>

@@ -2,33 +2,34 @@
 layout: editorial
 permalink: /
 title: Zhongqi Xiu
-description: Zhongqi Xiu is a PhD student in chemistry at Brown University, studying excitonic physics, quantum states and two-dimensional materials.
+description: Zhongqi Xiu is a PhD student in chemistry at Brown University, studying excitonic physics, correlated systems and two-dimensional materials.
 kicker: GRADUATE RESEARCHER · BROWN UNIVERSITY
-lede: I study how light interacts with quantum materials.
+lede: “Through measurement to knowledge.” Heike Kamerlingh Onnes, 1882
 redirect_from:
 - /about/
 - /about.html
 ---
 
-<link rel="stylesheet" href="/assets/horizon/research.css?v=research-10">
-<link rel="stylesheet" href="/assets/horizon/home-motion.css?v=home-10">
-<script src="/assets/horizon/hero-backdrop.js?v=hero-3" defer></script>
-<script src="/assets/horizon/games.js?v=games-7" defer></script>
-<svg class="project-defs" width="0" height="0" aria-hidden="true" focusable="false"><defs><linearGradient id="project-beam" gradientUnits="userSpaceOnUse" x1="24" y1="0" x2="296" y2="0"><stop offset="0" stop-color="#6fe3ff"/><stop offset=".55" stop-color="#b48cff"/><stop offset="1" stop-color="#ff6f7d"/></linearGradient></defs></svg>
+<link rel="stylesheet" href="/assets/horizon/research.css?v=research-11">
+<link rel="stylesheet" href="/assets/horizon/home-motion.css?v=home-11">
+<script src="/assets/horizon/hero-backdrop.js?v=hero-4" defer></script>
+<script src="/assets/horizon/games.js?v=games-8" defer></script>
+<script src="/assets/horizon/stars.js?v=stars-1" defer></script>
+<svg class="project-defs" width="0" height="0" aria-hidden="true" focusable="false"><defs><linearGradient id="project-beam" gradientUnits="userSpaceOnUse" x1="24" y1="0" x2="296" y2="0"><stop offset="0" stop-color="#6fe3ff"/><stop offset=".55" stop-color="#b48cff"/><stop offset="1" stop-color="#ff6f7d"/></linearGradient><linearGradient id="glyph-beam" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#22b8e6"/><stop offset=".55" stop-color="#8f62ff"/><stop offset="1" stop-color="#ff5a6e"/></linearGradient></defs></svg>
 
 <section class="horizon-intro section has-backdrop" aria-labelledby="intro-title">
   <div class="hero-backdrop" aria-hidden="true"><picture><source media="(max-width:640px)" srcset="/assets/horizon/lake-blue-mobile-1000.webp"><img class="is-on" src="/assets/horizon/lake-blue-desktop-1600.webp" alt="" decoding="async"></picture><picture><source media="(max-width:640px)" data-srcset="/assets/horizon/lake-sunset-mobile-1000.webp"><img data-src="/assets/horizon/lake-sunset-desktop-1600.webp" alt="" decoding="async"></picture><picture><source media="(max-width:640px)" data-srcset="/assets/horizon/desert-mobile-1000.webp"><img data-src="/assets/horizon/desert-desktop-1600.webp" alt="" decoding="async"></picture><picture><source media="(max-width:640px)" data-srcset="/assets/horizon/garden-waterfall-mobile-1000.webp"><img data-src="/assets/horizon/garden-waterfall-desktop-1600.webp" alt="" decoding="async"></picture></div>
   <div class="shell horizon-intro-copy">
     <h1 id="intro-title" data-reveal data-delay="60">Zhongqi Xiu <span lang="zh">修中淇</span></h1>
-    <p class="horizon-lede" data-reveal data-delay="120"><span class="light-sweep">I study how light interacts with quantum materials.</span></p>
-    <p class="horizon-bio" data-reveal data-delay="180">I’m a second-year PhD student in chemistry at <a href="https://www.brown.edu/">Brown University</a> in <a href="https://www.yusongbai.org/">Yusong Bai’s Group</a>,<br class="horizon-desktop-break"> working on <strong class="key">excitonic physics</strong>, <strong class="key">quantum states</strong> and <strong class="key">two-dimensional materials</strong>.</p>
+    <figure class="horizon-quote" data-reveal data-delay="120"><blockquote cite="https://pmc.ncbi.nlm.nih.gov/articles/PMC4861352/"><p class="horizon-lede"><span class="light-sweep">“Through measurement to knowledge.”</span></p></blockquote><figcaption>Heike Kamerlingh Onnes, 1882</figcaption></figure>
+    <p class="horizon-bio" data-reveal data-delay="180">I’m a second-year PhD student in chemistry at <a href="https://www.brown.edu/">Brown University</a> in <a href="https://www.yusongbai.org/">Yusong Bai’s Group</a>,<br class="horizon-desktop-break"> working on <strong class="key">excitonic physics</strong>, <strong class="key">correlated systems</strong> and <strong class="key">two-dimensional materials</strong>.</p>
     <div class="horizon-actions" data-reveal data-delay="240"><a class="button" href="/projects/">Explore research <span aria-hidden="true">→</span></a><a class="button-secondary" href="/cv/">View CV</a></div>
   </div>
 </section>
 
 <section class="section horizon-research" aria-labelledby="research-heading">
   <div class="shell">
-    <div class="horizon-section-heading" data-reveal><h2 id="research-heading">What I work on</h2></div>
+    <div class="horizon-section-heading" data-reveal><h2 id="research-heading">Now I’m working on</h2></div>
     <div class="horizon-research-grid">
       <article class="horizon-research-card" data-reveal>
         <div class="project-thumb" data-game="hbt"><svg viewBox="0 0 320 160" aria-hidden="true" focusable="false"><path class="fx dash" d="M98 24 L160 44 L172 104 L120 140 L52 128 L30 70 Z"/><circle class="cy glow" cx="84" cy="62" r="4"/><circle class="vi glow" cx="132" cy="92" r="3"/><circle class="vi glow" cx="136" cy="96" r="3"/><circle class="co glow" cx="70" cy="108" r="3"/><circle class="co glow" cx="74" cy="104" r="3"/><circle class="ring" cx="84" cy="62" r="9"/><path class="fx" d="M202 26 V78 H308"/><path class="ln thin" d="M202 78 L202 77.7 L203 77.7 L204 77.7 L205 77.6 L206 77.6 L207 77.5 L208 77.5 L209 77.5 L210 77.4 L211 77.4 L212 77.3 L213 77.2 L214 77.2 L215 77.1 L216 77 L217 77 L218 76.9 L219 76.8 L220 76.7 L221 76.6 L222 76.5 L223 76.4 L224 76.2 L225 76.1 L226 76 L227 75.8 L228 75.7 L229 75.5 L230 75.3 L231 75.2 L232 75 L233 74.8 L234 74.5 L235 74.3 L236 74 L237 73.7 L238 73.3 L239 72.9 L240 72.4 L241 71.8 L242 71 L243 69.9 L244 68.5 L245 66.5 L246 63.5 L247 59.3 L248 53.4 L249 47.2 L250 44.1 L251 47.1 L252 53.3 L253 59 L254 63.2 L255 66.1 L256 68 L257 69.4 L258 70.3 L259 71.1 L260 71.6 L261 72.1 L262 72.4 L263 72.8 L264 73 L265 73.3 L266 73.5 L267 73.7 L268 73.9 L269 74.1 L270 74.2 L271 74.4 L272 74.6 L273 74.7 L274 74.9 L275 75 L276 75.2 L277 75.3 L278 75.4 L279 75.6 L280 75.7 L281 75.8 L282 76 L283 76.1 L284 76.2 L285 76.3 L286 76.4 L287 76.5 L288 76.6 L289 76.7 L290 76.8 L291 76.9 L292 77 L293 77.1 L294 77.1 L295 77.2 L296 77.3 L297 77.3 L298 77.4 L299 77.4 L300 77.5 L301 77.5 L302 77.6 L303 77.6 L304 77.6 L305 77.7 L306 77.7 L307 77.7 L308 77.7"/><rect class="dim" x="202" y="108" width="2.2" height="34"/><rect class="dim" x="205.4" y="108" width="2.2" height="34"/><rect class="dim" x="208.9" y="108" width="2.2" height="34"/><rect class="dim" x="212.3" y="108.1" width="2.2" height="33.9"/><rect class="dim" x="215.8" y="108.1" width="2.2" height="33.9"/><rect class="dim" x="219.2" y="108.2" width="2.2" height="33.8"/><rect class="dim" x="222.7" y="108.3" width="2.2" height="33.7"/><rect class="dim" x="226.2" y="108.4" width="2.2" height="33.6"/><rect class="dim" x="229.6" y="108.8" width="2.2" height="33.2"/><rect class="dim" x="233.1" y="109.3" width="2.2" height="32.7"/><rect class="dim" x="236.5" y="110.1" width="2.2" height="31.9"/><rect class="dim" x="239.9" y="111.5" width="2.2" height="30.5"/><rect class="dim" x="243.4" y="113.8" width="2.2" height="28.2"/><rect class="dim" x="246.8" y="117.8" width="2.2" height="24.2"/><rect class="dim" x="250.3" y="124.3" width="2.2" height="17.7"/><rect class="dim" x="253.8" y="135.2" width="2.2" height="6.8"/><rect class="dim" x="257.2" y="124.3" width="2.2" height="17.7"/><rect class="dim" x="260.6" y="117.8" width="2.2" height="24.2"/><rect class="dim" x="264.1" y="113.8" width="2.2" height="28.2"/><rect class="dim" x="267.6" y="111.5" width="2.2" height="30.5"/><rect class="dim" x="271" y="110.1" width="2.2" height="31.9"/><rect class="dim" x="274.4" y="109.3" width="2.2" height="32.7"/><rect class="dim" x="277.9" y="108.8" width="2.2" height="33.2"/><rect class="dim" x="281.4" y="108.4" width="2.2" height="33.6"/><rect class="dim" x="284.8" y="108.3" width="2.2" height="33.7"/><rect class="dim" x="288.2" y="108.2" width="2.2" height="33.8"/><rect class="dim" x="291.7" y="108.1" width="2.2" height="33.9"/><rect class="dim" x="295.1" y="108.1" width="2.2" height="33.9"/><rect class="dim" x="298.6" y="108" width="2.2" height="34"/><rect class="dim" x="302.1" y="108" width="2.2" height="34"/><rect class="dim" x="305.5" y="108" width="2.2" height="34"/><path class="fx" d="M202 142 H308"/></svg></div>
@@ -62,7 +63,7 @@ redirect_from:
     <div class="horizon-timeline">
       <article data-reveal><p class="horizon-date">2025 – present</p><div><h3>Brown University</h3><p>Chemistry PhD program.</p></div></article>
       <article data-reveal><p class="horizon-date">2024 – 2025</p><div><h3>Rice University</h3><p>Research at the SCOPE Lab with Prof. Shengxi Huang and Wenjing Wu, studying single-photon emission in two-dimensional materials.</p></div></article>
-      <article data-reveal><p class="horizon-date">2021 – 2025</p><div><h3>University of Science and Technology of China</h3><p>Bachelor’s degree in physics, focused on optics and optical engineering. Research in fiber cavity quantum electrodynamics at the CAS Key Laboratory of Quantum Information.</p><a class="text-link" href="/assets/bachelor_thesis.pdf" download>Bachelor’s thesis <span aria-hidden="true">↓</span><span class="horizon-file-label">PDF</span></a></div></article>
+      <article data-reveal><p class="horizon-date">2021 – 2025</p><div><h3>University of Science and Technology of China</h3><p>Bachelor’s degree in physics, focused on optics and optical engineering. Research in fiber cavity quantum electrodynamics at the CAS Key Laboratory of Quantum Information.</p><a class="text-link" href="/assets/bachelor_thesis.pdf" download>Bachelor’s thesis <span aria-hidden="true">↓</span></a></div></article>
     </div>
   </div>
 </section>
@@ -71,8 +72,22 @@ redirect_from:
   <div class="shell">
     <div class="horizon-section-heading" data-reveal><h2 id="outside-heading">Beyond the lab</h2></div>
     <div class="horizon-outside-grid">
-      <article data-reveal><span class="outside-glyph glyph-aperture" aria-hidden="true"><svg viewBox="0 0 40 40" focusable="false"><defs><linearGradient id="glyph-beam-a" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#22b8e6"/><stop offset=".55" stop-color="#8f62ff"/><stop offset="1" stop-color="#ff5a6e"/></linearGradient></defs><circle class="glyph-light" cx="20" cy="20" r="6"/><circle class="glyph-ring" cx="20" cy="20" r="16"/><g class="glyph-blades"><path d="M20 4 L28.99 24.22"/><path d="M33.86 12 L20.84 29.89"/><path d="M33.86 28 L11.85 25.68"/><path d="M20 36 L11.01 15.78"/><path d="M6.14 28 L19.16 10.11"/><path d="M6.14 12 L28.15 14.32"/></g></svg></span><h3>Photos</h3><p>My research groups at Brown, Rice and USTC, and two posters.</p><a class="text-link" href="/gallery/">See the gallery <span aria-hidden="true">→</span></a></article>
-      <article data-reveal data-delay="80"><span class="outside-glyph glyph-eq" aria-hidden="true"><svg viewBox="0 0 40 40" focusable="false"><defs><linearGradient id="glyph-beam-b" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#22b8e6"/><stop offset=".55" stop-color="#8f62ff"/><stop offset="1" stop-color="#ff5a6e"/></linearGradient></defs><g class="glyph-bars"><rect x="5" y="24" width="3.6" height="12" rx="1.8" style="--i:0"/><rect x="11.5" y="14" width="3.6" height="22" rx="1.8" style="--i:1"/><rect x="18.2" y="6" width="3.6" height="30" rx="1.8" style="--i:2"/><rect x="24.9" y="18" width="3.6" height="18" rx="1.8" style="--i:3"/><rect x="31.4" y="26" width="3.6" height="10" rx="1.8" style="--i:4"/></g></svg></span><h3>Music</h3><p>I was principal player of the wind section in the School Folk Orchestra from 2021 to 2023.</p><a class="text-link" href="/music/">Listen to my playlist <span aria-hidden="true">→</span></a></article>
+      <div class="outside-col" data-reveal>
+        <div class="outside-head"><h3>Open source</h3><a class="text-link" href="https://github.com/k-telux?tab=repositories">All repositories <span aria-hidden="true">↗</span></a></div>
+        <ul class="outside-rows">
+          <li><a href="https://github.com/k-telux/OpticalModeler"><h4>OpticalModeler <span class="outside-stars"><span aria-hidden="true">★</span> <b data-stars="k-telux/OpticalModeler">145</b><span class="visually-hidden"> stars</span></span></h4><p>Turns a schematic into an editable 3D optical bench.</p><span class="outside-end" aria-hidden="true">↗</span></a></li>
+          <li><a href="https://github.com/k-telux/Labview2Python"><h4>Labview2Python</h4><p>Moves LabVIEW measurement software to Python.</p><span class="outside-end" aria-hidden="true">↗</span></a></li>
+          <li><a href="https://github.com/k-telux/SciReviewWriter"><h4>SciReviewWriter</h4><p>Helps an agent write reviews that trace each claim to its source.</p><span class="outside-end" aria-hidden="true">↗</span></a></li>
+        </ul>
+      </div>
+      <div class="outside-col" data-reveal data-delay="80">
+        <div class="outside-head"><h3>Outside research</h3></div>
+        <ul class="outside-rows">
+          <li><a href="https://telux.vercel.app/"><h4>Blog</h4><p>Quantum materials, optical experiments and personal notes.</p><span class="outside-end outside-glyph glyph-lines" aria-hidden="true"><svg viewBox="0 0 40 40" focusable="false"><g class="glyph-lines"><rect x="5" y="8" width="30" height="3.6" rx="1.8" style="--i:0"/><rect x="5" y="18" width="24" height="3.6" rx="1.8" style="--i:1"/><rect x="5" y="28" width="15" height="3.6" rx="1.8" style="--i:2"/><rect class="glyph-caret" x="24" y="24.5" width="2.6" height="10.5" rx="1.3"/></g></svg></span></a></li>
+          <li><a href="/gallery/"><h4>Photos</h4><p>My research groups at Brown, Rice and USTC, and two posters.</p><span class="outside-end outside-glyph glyph-aperture" aria-hidden="true"><svg viewBox="0 0 40 40" focusable="false"><circle class="glyph-light" cx="20" cy="20" r="6"/><circle class="glyph-ring" cx="20" cy="20" r="16"/><g class="glyph-blades"><path d="M20 4 L28.99 24.22"/><path d="M33.86 12 L20.84 29.89"/><path d="M33.86 28 L11.85 25.68"/><path d="M20 36 L11.01 15.78"/><path d="M6.14 28 L19.16 10.11"/><path d="M6.14 12 L28.15 14.32"/></g></svg></span></a></li>
+          <li><a href="/music/"><h4>Music</h4><p>My playlist, and two years leading a folk orchestra’s winds.</p><span class="outside-end outside-glyph glyph-eq" aria-hidden="true"><svg viewBox="0 0 40 40" focusable="false"><g class="glyph-bars"><rect x="5" y="24" width="3.6" height="12" rx="1.8" style="--i:0"/><rect x="11.5" y="14" width="3.6" height="22" rx="1.8" style="--i:1"/><rect x="18.2" y="6" width="3.6" height="30" rx="1.8" style="--i:2"/><rect x="24.9" y="18" width="3.6" height="18" rx="1.8" style="--i:3"/><rect x="31.4" y="26" width="3.6" height="10" rx="1.8" style="--i:4"/></g></svg></span></a></li>
+        </ul>
+      </div>
     </div>
   </div>
 </section>

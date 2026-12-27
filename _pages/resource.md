@@ -6,7 +6,7 @@ kicker: RESOURCES / TALKS & TEACHING
 lede: Slides from group meetings and journal clubs, and materials from an optics course.
 ---
 
-<link rel="stylesheet" href="/assets/horizon/resource.css?v=3">
+<link rel="stylesheet" href="/assets/horizon/resource.css?v=4">
 
 <section class="fm" aria-labelledby="slides-heading" data-fm>
 <div class="section-heading compact"><h2 id="slides-heading">Slide library</h2><span class="small-note">19 decks · preview as PDF in the browser, or download the original PowerPoint</span></div>
