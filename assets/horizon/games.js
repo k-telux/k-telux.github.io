@@ -23,7 +23,11 @@
     if (!sp) { sp = sprites[c] = document.createElement('canvas'); sp.width = sp.height = 64; const g = sp.getContext('2d'), rg = g.createRadialGradient(32, 32, 0, 32, 32, 32); rg.addColorStop(0, rgba(c, 1)); rg.addColorStop(.2, rgba(c, .9)); rg.addColorStop(.45, rgba(c, .25)); rg.addColorStop(1, rgba(c, 0)); g.fillStyle = rg; g.fillRect(0, 0, 64, 64); }
     ctx.globalAlpha = clamp(a); ctx.drawImage(sp, x - r, y - r, r * 2, r * 2); ctx.globalAlpha = 1;
   };
-  const text = (ctx, str, x, y, o = {}) => { ctx.font = `${o.w || 500} ${o.s || 7.5}px ${o.mono ? MONO : SANS}`; ctx.textAlign = o.al || 'left'; ctx.textBaseline = o.base || 'alphabetic'; ctx.fillStyle = rgba(o.c || WH, o.a ?? .72); ctx.fillText(str, x, y); };
+  // BIG: the picture is small (a phone held upright, a card). No letter is then drawn under 8.6 units, about 10 px on a
+  // phone, and big(a, b) picks the shorter wording a where the full one, b, would no longer fit.
+  let BIG = false;
+  const big = (a, b) => (BIG ? a : b);
+  const text = (ctx, str, x, y, o = {}) => { ctx.font = `${o.w || 500} ${BIG ? Math.max(8.6, o.s || 7.5) : o.s || 7.5}px ${o.mono ? MONO : SANS}`; ctx.textAlign = o.al || 'left'; ctx.textBaseline = o.base || 'alphabetic'; ctx.fillStyle = rgba(o.c || WH, o.a ?? .72); ctx.fillText(str, x, y); };
   const seg = (ctx, x0, y0, x1, y1, c = WH, a = .2, w = 1, dash) => { ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.strokeStyle = rgba(c, a); ctx.lineWidth = w; ctx.setLineDash(dash || []); ctx.stroke(); ctx.setLineDash([]); };
   const rrect = (ctx, x, y, w, h, r) => { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); };
   const inBox = (s, x, y, w, h) => s.inside && s.x >= x && s.x <= x + w && s.y >= y && s.y <= y + h;
@@ -44,21 +48,21 @@
   };
 
   /* A game: title, how (one line on the controls), physics (what it shows; a game marked quiet shows neither), init(s) and draw(s, ctx, dt), which runs
-     one frame. s.x / s.y is the pointer, s.inside whether it is on the drawing, s.down while pressed, s.key while the
-     space bar is held, s.pressed = { x, y } for the frame of a press and s.released for the frame of a release.
+     one frame. s.x / s.y is the pointer, s.inside whether it is on the drawing, s.down while pressed, s.key while
+     that is done with the space bar, s.pressed = { x, y } for the frame of a press and s.released for the frame of a release.
      A game writes its score line to s.stat. demo(s) may set up a more telling still frame for the card (s.poster). */
   const games = {
     /* ---------- hbt: which source is the single-photon emitter (Hanbury Brown–Twiss) ---------- */
     hbt: {
       title: 'One at a time',
       how: 'Rest the pointer on a source to fire pulses (hold, on a touch screen). Press ✓ beside the one you believe is a single emitter.',
-      physics: 'The Hanbury Brown–Twiss test. One photon cannot split at a beamsplitter, so a single emitter never makes both detectors click: g²(0) = 0. Only 60% of the photons are collected, so “no coincidence yet” is not proof, and how long to keep measuring is your call.',
+      physics: 'The Hanbury Brown–Twiss test. One photon cannot split at a beamsplitter, so a single emitter never makes both detectors click: g⁽²⁾(0) = 0. Only 60% of the photons are collected, so “no coincidence yet” is not proof, and how long to keep measuring is your call.',
       demo(s) { s.x = 64; s.y = s.src[0].y; s.inside = true; },
       init(s) { this.round(s); },
       round(s) {
         const n = [1, 2, 3].sort(() => Math.random() - .5);
         s.eta = .6;
-        s.src = n.map((k, i) => ({ n: k, y: 42 + i * 38, pulses: 0, c1: 0, c2: 0, both: 0, flash: 0 }));
+        s.src = n.map((k, i) => ({ n: k, y: 42 + i * 38, pulses: 0, n1: 0, n2: 0, n12: 0, both: 0, flash: 0 }));
         s.ph = []; s.ev = []; s.fire = 0; s.pulses = 0; s.d1 = 0; s.d2 = 0; s.link = 0; s.done = false; s.reveal = false;
       },
       draw(s, ctx, dt) {
@@ -79,7 +83,7 @@
             burst(s, SX, q.y, 26, CY); say(s, `single emitter ✓  ${s.pulses} pulses ${stars}`, CY, 2.2, () => this.round(s));
           } else say(s, `✗ ${names[claim]} hides ${q.n} emitters`, CO, 2.4, () => this.round(s));
         }
-        for (let i = s.ev.length - 1; i >= 0; i--) { const e = s.ev[i]; if ((e.t -= dt) > 0) continue; s.ev.splice(i, 1); if (e.a) { e.q.c1++; s.d1 = 1; } if (e.b) { e.q.c2++; s.d2 = 1; } if (e.a && e.b) { e.q.both++; s.link = 1; } }
+        for (let i = s.ev.length - 1; i >= 0; i--) { const e = s.ev[i]; if ((e.t -= dt) > 0) continue; s.ev.splice(i, 1); e.q.n1 += e.a; e.q.n2 += e.b; e.q.n12 += e.a * e.b; if (e.a) s.d1 = 1; if (e.b) s.d2 = 1; if (e.a && e.b) { e.q.both++; s.link = 1; } }
         s.stat = `collection ${Math.round(s.eta * 100)}%  ·  ${s.pulses} pulses`;
         // optics
         s.src.forEach((q) => seg(ctx, SX + 9, q.y, BX, BY, WH, .1));
@@ -115,9 +119,9 @@
         });
         // tallies
         const tx = 204, ty = 112;
-        text(ctx, 'pulses', tx + 36, ty, { s: 6.5, a: .45, al: 'right' }); text(ctx, 'both', tx + 62, ty, { s: 6.5, a: .45, al: 'right' }); text(ctx, 'g²(0)', tx + 104, ty, { s: 6.5, a: .45, al: 'right' });
+        text(ctx, 'pulses', tx + 36, ty, { s: 6.5, a: .45, al: 'right' }); text(ctx, 'both', tx + 62, ty, { s: 6.5, a: .45, al: 'right' }); text(ctx, 'g⁽²⁾(0)', tx + 104, ty, { s: 6.5, a: .45, al: 'right' });
         s.src.forEach((q, i) => {
-          const y = ty + 12 + i * 12, c = q.both ? CO : q.pulses ? CY : WH, g2 = q.c1 && q.c2 ? (q.both * q.pulses / (q.c1 * q.c2)).toFixed(2) : '–';
+          const y = ty + 12 + i * 12, c = q.both ? CO : q.pulses ? CY : WH, g2 = q.n1 && q.n2 ? (q.n12 * q.pulses / (q.n1 * q.n2)).toFixed(2) : '–'; // ⟨n₁n₂⟩ / ⟨n₁⟩⟨n₂⟩, which settles at 1 − 1/N for N emitters
           text(ctx, names[i], tx, y, { s: 7.5, w: 700, c, a: .9 }); text(ctx, String(q.pulses), tx + 36, y, { s: 7.5, al: 'right', mono: true, c, a: .85 });
           text(ctx, String(q.both), tx + 62, y, { s: 7.5, al: 'right', mono: true, c, a: .85 }); text(ctx, g2, tx + 104, y, { s: 7.5, al: 'right', mono: true, c, a: .85 });
         });
@@ -147,7 +151,8 @@
         seg(ctx, 20, 46, 300, 46, WH, .25); text(ctx, 'wavelength →', 20, 55, { s: 6, a: .4 });
         ctx.fillStyle = rgba(GD, .16); ctx.fillRect(XT - 6, 29, 12, 17); ctx.strokeStyle = rgba(GD, .8); ctx.lineWidth = 1; ctx.strokeRect(XT - 6, 29, 12, 17); text(ctx, 'target', XT, 55, { s: 6.5, al: 'center', c: GD, a: .9 });
         const LX = (r) => clamp(XT - r * U, 24, 298), tone = (r) => (r === 0 ? CY : r > 0 ? VI : CO);
-        res.forEach((r, i) => { const x = LX(r) + (r === 0 ? (i - 2) * 1.6 : 0); seg(ctx, x, 29, x, 46, tone(r), .95, 1.6); text(ctx, String(i + 1), x + (r === 0 ? (i - 2) * 3.4 : 0), i % 2 ? 26 : 20.5 + (r === 0 ? 5.5 : 0), { s: 6.5, al: 'center', w: 700, c: tone(r), a: 1 }); });
+        // lines that share a place are numbered side by side above it
+        res.forEach((r, i) => { const x = LX(r), same = res.flatMap((v, k) => (LX(v) === x ? [k] : [])), j = same.indexOf(i) - (same.length - 1) / 2; seg(ctx, x + j * 1.6, 29, x + j * 1.6, 46, tone(r), .95, 1.6); text(ctx, String(i + 1), x + j * big(6.2, 5.2), 25.5, { s: 6.5, al: 'center', w: 700, c: tone(r), a: 1 }); });
         // membrane over the pillars
         for (let i = 0; i < 5; i++) s.h[i] = lerp(s.h[i], 8 + 5.2 * s.a[i] + 2.6 * ((s.a[i - 1] || 0) + (s.a[i + 1] || 0)), Math.min(1, dt * 10));
         const pts = [[14, base - 8], ...s.h.map((h, i) => [PX(i), base - h]), [306, base - 8]];
@@ -232,7 +237,7 @@
         mark(S0 + 2, 11.5, S0 + 12, 11.5); text(ctx, 'moiré period', S0 + 18, 14, { s: 7, a: .6 });
         text(ctx, cells > 999 ? '∞' : `${cells.toFixed(cells < 100 ? 1 : 0)} a`, S0, 33, { s: 15, w: 700, mono: true, a: 1 });
         if (nm < 1000) text(ctx, `${nm.toFixed(nm < 100 ? 1 : 0)} nm`, S1, 33, { s: 9.5, w: 600, al: 'right', mono: true, a: .8 });
-        text(ctx, pair ? pair[1] : 'with a = 0.33 nm', S1, 43, { s: 6.5, al: 'right', a: .5 }); text(ctx, 'a: lattice constant', S0, 43, { s: 6.5, a: .4 });
+        text(ctx, pair ? pair[1] : 'with a = 0.33 nm', S1, 43, { s: 6.5, al: 'right', a: .5 }); text(ctx, big('a: lattice', 'a: lattice constant'), S0, 43, { s: 6.5, a: .4 });
         // the dials
         SL.forEach((q, i) => {
           const y = TY(i), x = S0 + clamp(q.get(s[q.k])) * (S1 - S0), hot = s.grab === q.k || (!s.grab && over === q.k);
@@ -291,10 +296,10 @@
         text(ctx, `bath: ${Math.round(s.n)} excitons in view`, bx, by + bh + 10, { s: 6.5, a: .55 });
         // the spectrum
         const X0 = 170, X1 = 310, base = 94, top = 42, X = (E) => X0 + (E - E0) / (E1 - E0) * (X1 - X0);
-        text(ctx, `put the attractive polaron at ${mev(s.target)} meV`, X0, 30, { s: 7, w: 600, c: GD, a: .95 });
+        text(ctx, `${big('attractive →', 'put the attractive polaron at')} ${mev(s.target)} meV`, X0, 30, { s: 7, w: 600, c: GD, a: .95 });
         seg(ctx, X0, base, X1, base, WH, .3);
         [-30, -20, -10, 0, 10].forEach((E) => { seg(ctx, X(E), base, X(E), base + 3, WH, .35); text(ctx, E > 0 ? `+${E}` : String(E).replace('-', '−'), X(E), base + 10, { s: 6, al: 'center', a: .45 }); });
-        text(ctx, 'meV', X1, base + 10, { s: 6, al: 'right', a: .45 });
+        if (!BIG) text(ctx, 'meV', X1, base + 10, { s: 6, al: 'right', a: .45 });
         seg(ctx, X(0), base, X(0), top + 4, WH, .25, 1, [2, 3]); seg(ctx, X(-this.EB), base, X(-this.EB), top + 22, WH, .18, 1, [2, 3]);
         seg(ctx, X(s.target), base + 2, X(s.target), top - 4, GD, .9, 1, [3, 2]); ctx.beginPath(); ctx.moveTo(X(s.target) - 3, top - 7); ctx.lineTo(X(s.target) + 3, top - 7); ctx.lineTo(X(s.target), top - 2.5); ctx.closePath(); ctx.fillStyle = rgba(GD, .95); ctx.fill();
         const Y = (E) => base - (base - top) * (L.za * gam * gam / ((E - L.a) ** 2 + gam * gam) + L.zr * gam * gam / ((E - L.r) ** 2 + gam * gam)) * (1.5 / gam);
@@ -317,6 +322,7 @@
       how: 'Drag a mirror up or down to tilt it, as if turning its knob. Get 95% of the power through both irises.',
       physics: 'Real ray tracing. One mirror changes one degree of freedom, so position and angle have to be walked in turns: the near mirror for the near iris, the far mirror for the far one.',
       init(s) { s.wins = 0; this.round(s); },
+      demo(s) { s.th = [.03, -.022]; }, // (the card shows a beam that reaches the first iris)
       round(s) { const sg = () => (Math.random() < .5 ? -1 : 1); s.th = [sg() * (.025 + .03 * Math.random()), sg() * (.035 + .04 * Math.random())]; s.ap = 5; s.grab = -1; s.done = false; s.hold = 0; },
       trace(s) {
         const M = [[80, 126], [80, 40]], out = { pts: [[20, 126]] }; let o = [20, 126], d = [1, 0];
@@ -366,7 +372,7 @@
     lines: {
       title: 'One line or two?',
       how: 'Rest the pointer on the plot to open the shutter (hold, on a touch screen). Answer as soon as you dare.',
-      physics: 'Photons arrive one at a time and at random, so a bin holding N counts is uncertain by √N. A longer exposure shortens the error bars, but time is the cost: the decision behind every spectrum.',
+      physics: 'Photons arrive one at a time and at random, so a bin holding N counts is uncertain by √N. A longer exposure shortens the error bars but costs time, so the question is when to stop.',
       init(s) { s.streak = 0; this.round(s); for (let i = 0; i < 70; i++) this.photon(s); },
       round(s) { s.two = Math.random() < .5; s.c = 125 + Math.random() * 70; s.w = 9; s.sep = 18; s.bins = new Float32Array(56); s.n = 0; s.exp = 0; s.done = false; s.acc = 0; s.rain = []; },
       photon(s) {
@@ -496,7 +502,7 @@
     cooling: {
       title: 'Cold damping',
       how: 'Hold the mouse button, a finger or the space bar to push left. Push only while the particle is moving right.',
-      physics: 'Feedback cooling is all in the phase. A force against the velocity takes energy out; the same force half a period later puts it back. Meanwhile the surroundings keep heating the particle, so cooling has to win the race.',
+      physics: 'Feedback cooling is all in the phase. A force against the velocity takes energy out; the same force half a period later puts it back. Meanwhile the surroundings keep heating the particle, so you have to cool it faster than they do.',
       init(s) { s.best = 0; this.round(s); },
       round(s) {
         const ph = Math.random() * TAU; s.om = 6.9; s.a1 = 7; // a1: the amplitude of one quantum
@@ -538,7 +544,7 @@
         const gx = 236, g0 = 116, g1 = 30, gy = (v) => g0 + (g1 - g0) * clamp(Math.log(Math.max(v, .2) / .2) / Math.log(200)), c = n < 1 ? CY : n < 12 ? VI : CO;
         ctx.fillStyle = rgba(WH, .1); ctx.fillRect(gx, g1, 6, g0 - g1); ctx.fillStyle = rgba(c, .95); ctx.fillRect(gx, gy(n), 6, g0 - gy(n));
         [[1, 'goal'], [9, 'start']].forEach(([v, lab]) => { const g = v === 1; seg(ctx, gx - 3, gy(v), gx + 9, gy(v), g ? GD : WH, g ? .95 : .4); text(ctx, lab, gx + 13, gy(v) + 2.5, { s: 6.5, c: g ? GD : WH, a: g ? .95 : .5 }); });
-        text(ctx, 'quanta  n̄', 306, 36, { s: 6.5, al: 'right', a: .5 }); text(ctx, n < 99 ? n.toFixed(1) : '99+', 306, 58, { s: 17, w: 700, al: 'right', mono: true, c, a: 1 });
+        text(ctx, 'quanta  n̄', 306, 36, { s: 6.5, al: 'right', a: .5 }); text(ctx, n < 99 ? n.toFixed(1) : '99+', 306, 58, { s: big(15, 17), w: 700, al: 'right', mono: true, c, a: 1 });
         const left = clamp(1 - s.time / LIMIT); ctx.fillStyle = rgba(WH, .1); ctx.fillRect(232, 132, 74, 4); ctx.fillStyle = rgba(left > .25 ? WH : CO, .8); ctx.fillRect(232, 132, 74 * left, 4); text(ctx, 'time left', 232, 147, { s: 6.5, a: .45 });
       },
     },
@@ -547,7 +553,7 @@
     focus: {
       title: 'Tightest focus',
       how: 'Pick a polarisation, switch the vortex, and drag the ring stop. Bring the spot under 0.17 λ² while keeping a quarter of the light.',
-      physics: 'Vector diffraction (Richards–Wolf) at NA 0.95. Radially polarised light focuses into a strong field along the axis, a spot smaller than any linearly polarised one; azimuthal light leaves a dark centre until a vortex phase fills it in.',
+      physics: 'Vector diffraction (Richards–Wolf) at NA 0.95. Radially polarised light focuses into a strong field along the axis; with the ring stop in, its spot is smaller than any linearly polarised one; azimuthal light leaves a dark centre until a vortex phase fills it in.',
       N: 29, GOAL: .17, KEEP: .25,
       init(s) { s.pol = 0; s.m = 0; s.eps = 0; s.grab = false; s.done = false; s.best = 0; s.img = document.createElement('canvas'); s.img.width = s.img.height = this.N; this.calc(s); },
       demo(s) { s.pol = 1; s.eps = .6; this.calc(s); },
@@ -613,21 +619,21 @@
           }
         });
         if (s.eps > .01) { ctx.beginPath(); ctx.arc(px, py, R * s.eps, 0, TAU); ctx.fillStyle = 'rgba(8,12,17,.78)'; ctx.fill(); ctx.strokeStyle = rgba(CO, .8); ctx.lineWidth = 1; ctx.stroke(); }
-        text(ctx, s.m ? 'lens pupil  ·  phase winds once' : 'lens pupil', px, 114, { s: 6.5, al: 'center', a: .5 });
+        text(ctx, s.m ? big('phase winds once', 'lens pupil  ·  phase winds once') : 'lens pupil', px, 114, { s: 6.5, al: 'center', a: .5 });
         // the focal plane
         const fx = 120, fy = 20, FS = 86;
         ctx.imageSmoothingEnabled = true; ctx.drawImage(s.img, fx, fy, FS, FS); ctx.strokeStyle = rgba(WH, .3); ctx.lineWidth = 1; ctx.strokeRect(fx, fy, FS, FS);
         ctx.fillStyle = rgba(GD, .95); for (let k = 0; k < s.edge.length; k += 2) ctx.fillRect(fx + s.edge[k] * FS - .4, fy + s.edge[k + 1] * FS - .4, .8, .8);
         const bar = FS / 2.2 / 2; seg(ctx, fx + 5, fy + FS - 6, fx + 5 + bar, fy + FS - 6, WH, .9, 1.2); text(ctx, 'λ/2', fx + 5 + bar / 2, fy + FS - 9, { s: 6, al: 'center', a: .85 });
-        text(ctx, 'focal plane', fx + FS / 2, 114, { s: 6.5, al: 'center', a: .5 }); text(ctx, 'outline: half maximum', fx + FS - 4, fy + 8, { s: 5.5, al: 'right', c: GD, a: .95 });
+        text(ctx, 'focal plane', fx + FS / 2, 114, { s: 6.5, al: 'center', a: .5 }); text(ctx, big('half maximum', 'outline: half maximum'), fx + FS - 4, fy + 8, { s: 5.5, al: 'right', c: GD, a: .95 });
         // readouts
         const rx = 222, G = (a) => rx + 86 * clamp((a - .1) / .25);
         text(ctx, 'spot area', rx, 30, { s: 6.5, a: .5 }); text(ctx, s.area < 1 ? s.area.toFixed(3) : s.area.toFixed(2), rx, 50, { s: 16, w: 700, mono: true, c: s.area <= this.GOAL ? CY : WH, a: 1 }); text(ctx, 'λ²', rx + 58, 50, { s: 8, a: .7 });
         ctx.fillStyle = rgba(WH, .1); ctx.fillRect(rx, 58, 86, 4); ctx.fillStyle = rgba(s.area <= this.GOAL ? CY : VI, .95); ctx.fillRect(rx, 58, G(s.area) - rx, 4);
-        seg(ctx, G(this.GOAL), 54, G(this.GOAL), 66, GD, .95); text(ctx, 'goal 0.17', G(this.GOAL), 75, { s: 6.5, al: 'center', c: GD, a: .95 });
+        seg(ctx, G(this.GOAL), 54, G(this.GOAL), 66, GD, .95); text(ctx, big('goal', 'goal 0.17'), G(this.GOAL), 75, { s: 6.5, al: 'center', c: GD, a: .95 });
         seg(ctx, G(.253), 54, G(.253), 66, WH, .5); text(ctx, 'best linear', G(.253) + 6, 75, { s: 6.5, al: 'center', a: .5 });
         text(ctx, 'light kept', rx, 93, { s: 6.5, a: .5 }); text(ctx, `${Math.round(s.kept * 100)}%`, rx + 86, 94, { s: 10, w: 700, al: 'right', mono: true, c: lit ? WH : CO, a: 1 });
-        text(ctx, lit ? 'at least 25% needed' : 'too little  ·  open the ring', rx, 104, { s: 6.5, c: lit ? WH : CO, a: lit ? .45 : .95 });
+        text(ctx, lit ? 'at least 25% needed' : big('too little light', 'too little  ·  open the ring'), rx, 104, { s: 6.5, c: lit ? WH : CO, a: lit ? .45 : .95 });
         // controls
         POL.forEach(([x, w, label], i) => button(s, ctx, x, 123, w, 15, label, CY, s.pol === i));
         button(s, ctx, 176, 123, 62, 15, s.m ? 'vortex  on' : 'vortex  off', VI, !!s.m);
@@ -704,7 +710,7 @@
     fp: {
       title: 'Which laser?',
       how: 'Drag across the plot to move the mirror and find the resonances. “Mark” drops a marker at the mirror; then name the laser.',
-      physics: 'A cavity transmits only when a whole number of half-wavelengths fits between its mirrors, so the resonances repeat every λ/2 of mirror travel. Measure across several of them and the cavity becomes a ruler for light.',
+      physics: 'A cavity transmits only when a whole number of half-wavelengths fits between its mirrors, so the resonances repeat every λ/2 of mirror travel. Measure across several of them to get the wavelength accurately.',
       POOL: [405, 532, 633, 671, 780, 852, 1064], SPAN: 1200,
       init(s) { s.streak = 0; this.round(s); },
       demo(s) { for (let b = 20; b < 500; b++) this.see(s, b); s.d = this.peak(s, 1); s.marks = [this.peak(s, 0), this.peak(s, 1)]; },
@@ -805,7 +811,7 @@
         // the star and the reading
         const col = this.rgb(s.T), cls = s.T < 3700 ? 'M' : s.T < 5200 ? 'K' : s.T < 6000 ? 'G' : s.T < 7500 ? 'F' : s.T < 10000 ? 'A' : 'B';
         glow(ctx, 274, 52, 30, col, .95); ctx.beginPath(); ctx.arc(274, 52, 9, 0, TAU); ctx.fillStyle = rgba(col, 1); ctx.fill();
-        text(ctx, `${s.T} K`, 274, 98, { s: 12, w: 700, al: 'center', mono: true, a: 1 }); text(ctx, `your reading  ·  class ${cls}`, 274, 110, { s: 6.5, al: 'center', a: .5 });
+        text(ctx, `${s.T} K`, 274, 98, { s: 12, w: 700, al: 'center', mono: true, a: 1 }); text(ctx, `${big('', 'your reading  ·  ')}class ${cls}`, 274, 110, { s: 6.5, al: 'center', a: .5 });
         const kx = SX(s.T), hot = s.grab || (s.inside && s.y > 134 && s.x < 236);
         text(ctx, 'T', 14, 146.5, { s: 8, w: 700, a: .8 }); seg(ctx, S0, 144, S1, 144, WH, .22, 2); [3000, 5000, 8000, 12000].forEach((T) => { seg(ctx, SX(T), 141, SX(T), 147, WH, .3); text(ctx, `${T / 1000}k`, SX(T), 155, { s: 6, al: 'center', a: .4 }); });
         ctx.beginPath(); ctx.arc(kx, 144, hot ? 6 : 5, 0, TAU); ctx.fillStyle = rgba(col, 1); ctx.fill(); ctx.strokeStyle = rgba(WH, .9); ctx.lineWidth = 1; ctx.stroke();
@@ -864,7 +870,7 @@
         text(ctx, 'low', mx - R, my + 9, { s: 6, al: 'center', a: .4 }); text(ctx, 'high', mx + R, my + 9, { s: 6, al: 'center', a: .4 });
         text(ctx, `target  ${s.target.toFixed(1)} V`, mx, 124, { s: 8, w: 700, al: 'center', c: GD, a: .95 });
         for (let i = 0; i < 6; i++) { ctx.beginPath(); ctx.arc(mx - 25 + i * 10, 138, 3, 0, TAU); ctx.fillStyle = rgba(i < s.pins.length ? CY : WH, i < s.pins.length ? .95 : .15); ctx.fill(); }
-        text(ctx, s.done ? 'error at each pin, in mV' : 'pins placed', mx, 152, { s: 6, al: 'center', a: .4 });
+        text(ctx, s.done ? big('error, mV', 'error at each pin, in mV') : 'pins placed', mx, 152, { s: 6, al: 'center', a: .4 });
       },
     },
   };
@@ -872,11 +878,13 @@
   const fresh = (game, poster) => ({ W, H, t: 0, x: -99, y: -99, inside: false, down: false, key: false, pressed: null, released: false, fx: [], msg: null, stat: '', poster, game });
   // one frame of a game at scale k, its top-left corner at (ox, oy) CSS pixels
   const paint = (s, ctx, k, dpr, ox, oy, dt) => {
+    BIG = k < 1.45;
     ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height);
     ctx.setTransform(k * dpr, 0, 0, k * dpr, ox * dpr, oy * dpr);
     s.game.draw(s, ctx, dt); if (!s.poster) overlay(s, ctx, dt);
     s.pressed = null; s.released = false;
     ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1; ctx.setLineDash([]);
+    if (s.cursor) [[INK, .8, 3.4], [WH, .95, 1.4]].forEach(([c, a, w]) => { ctx.beginPath(); ctx.arc(s.x, s.y, s.down ? 3.4 : 5, 0, TAU); ctx.strokeStyle = rgba(c, a); ctx.lineWidth = w; ctx.stroke(); });
   };
 
   /* ---- the bench: one dialog, built the first time a game is opened ---- */
@@ -890,7 +898,14 @@
       + '<p class="bench-physics"></p><p class="bench-turn">Turn your phone sideways for a larger bench.</p>';
     document.body.append(d);
     const canvas = d.querySelector('canvas'), ctx = canvas.getContext('2d'), stat = d.querySelector('.bench-stat');
-    let s = null, k = 1, dpr = 1, raf = 0, last = 0, shown = null, held = false, opens = 0, grow = null;
+    let s = null, k = 1, dpr = 1, raf = 0, last = 0, shown = null, held = false, opens = 0, grow = null, speed = 0;
+    const ARROWS = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }, keys = new Set();
+    // the cursor starts slowly, for the fine work, and gathers speed while a key is held
+    const steer = (dt) => {
+      if (!keys.size) { speed = 0; return; }
+      speed = Math.min(150, (speed || 18) + 130 * dt);
+      for (const key of keys) { s.x = clamp(s.x + ARROWS[key][0] * speed * dt, 1, W - 1); s.y = clamp(s.y + ARROWS[key][1] * speed * dt, 1, H - 1); }
+    };
     // (layout width, not the rectangle on screen: the bench is scaled while it opens)
     const size = () => {
       const w = canvas.clientWidth; if (!w) return false;
@@ -902,15 +917,16 @@
     const frame = (now) => {
       raf = 0; if (!d.open || !s) return;
       const dt = clamp((now - last) / 1000 || 0, 0, .05); last = now; s.t += dt;
+      steer(dt);
       try { paint(s, ctx, k, dpr, 0, 0, dt); } catch (err) { console.error(err); return; }
       if (s.stat !== shown) stat.textContent = shown = s.stat;
       if (!document.hidden && !held) raf = requestAnimationFrame(frame);
     };
     const wake = () => { if (!raf && d.open && !held) { last = performance.now(); raf = requestAnimationFrame(frame); } };
     const pos = (e) => { const r = canvas.getBoundingClientRect(); s.x = (e.clientX - r.left) / r.width * W; s.y = (e.clientY - r.top) / r.height * H; };
-    canvas.addEventListener('pointermove', (e) => { if (!s) return; pos(e); s.inside = true; });
+    canvas.addEventListener('pointermove', (e) => { if (!s) return; pos(e); s.inside = true; s.cursor = false; });
     canvas.addEventListener('pointerdown', (e) => {
-      if (!s) return; pos(e); s.inside = true; s.down = true; s.pressed = { x: s.x, y: s.y };
+      if (!s) return; pos(e); s.inside = true; s.cursor = false; s.down = true; s.pressed = { x: s.x, y: s.y };
       try { canvas.setPointerCapture(e.pointerId); } catch (err) { /* older browsers */ }
       canvas.focus({ preventScroll: true }); e.preventDefault();
     });
@@ -918,29 +934,36 @@
     canvas.addEventListener('pointerup', up); canvas.addEventListener('pointercancel', up);
     canvas.addEventListener('pointerleave', () => { if (s && !s.down) s.inside = false; });
     canvas.addEventListener('contextmenu', (e) => e.preventDefault());
-    // the space bar is a second way to hold
-    d.addEventListener('keydown', (e) => { if (e.code === 'Space' && s && !e.target.closest('button')) { s.key = true; e.preventDefault(); } });
-    d.addEventListener('keyup', (e) => { if (e.code === 'Space' && s) s.key = false; });
-    addEventListener('blur', () => { if (s) { s.key = false; s.down = false; } });
+    d.addEventListener('keydown', (e) => {
+      if (!s || e.target.closest('button') || e.ctrlKey || e.metaKey || e.altKey) return;
+      if (e.key in ARROWS) {
+        e.preventDefault(); if (e.repeat) return;
+        if (!s.cursor) { if (!s.inside) { s.x = W / 2; s.y = H / 2; } s.cursor = s.inside = true; }
+        s.x = clamp(s.x + ARROWS[e.key][0], 1, W - 1); s.y = clamp(s.y + ARROWS[e.key][1], 1, H - 1); keys.add(e.key); // (a tap is one step)
+      } else if (e.code === 'Space') { e.preventDefault(); if (!e.repeat) { s.key = s.down = true; s.pressed = { x: s.x, y: s.y }; } }
+    });
+    const letGo = () => { keys.clear(); if (s) { if (s.key) s.released = true; s.key = s.down = false; } };
+    d.addEventListener('keyup', (e) => { keys.delete(e.key); if (e.code === 'Space' && s && s.key) { s.released = true; s.key = s.down = false; } });
+    addEventListener('blur', letGo);
     document.addEventListener('visibilitychange', wake);
     new ResizeObserver(() => { const wiped = size(); if (held) { if (wiped) frame(last); } else wake(); }).observe(canvas);
     d.addEventListener('click', (e) => { // a click on the backdrop closes
       const r = d.getBoundingClientRect();
       if (e.target === d && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom)) d.close();
     });
-    d.addEventListener('close', () => { if (d.open) return; cancelAnimationFrame(raf); raf = 0; held = false; s = d.state = null; document.body.classList.remove('dialog-open'); }); // (the event is late: the bench may already be open again)
+    d.addEventListener('close', () => { if (d.open) return; cancelAnimationFrame(raf); raf = 0; held = false; keys.clear(); s = d.state = null; document.body.classList.remove('dialog-open'); }); // (the event is late: the bench may already be open again)
     return {
-      open(p) {
+      open(p, byKey) {
         const game = p.game, card = p.thumb.closest('.project-item, .horizon-research-card');
         d.querySelector('.bench-kicker').textContent = card?.querySelector('h3')?.textContent || '';
         d.querySelector('h2').textContent = game.title; d.querySelector('.bench-how').textContent = game.how; d.querySelector('.bench-physics').textContent = game.physics || ''; d.classList.toggle('bench--quiet', !!game.quiet);
-        canvas.setAttribute('aria-label', `${game.title}, a game played with the pointer. ${game.how}`);
+        canvas.setAttribute('aria-label', `${game.title}, a game played with the pointer, or with the arrow keys and the space bar. ${game.how}`);
         s = d.state = fresh(game, false); shown = null; // d.state: the running game, for the console and the tests
         try { game.init(s); } catch (err) { console.error(err); s = null; return; }
         // the page keeps the width its scrollbar took, so nothing behind the bench moves when scrolling is locked
         document.documentElement.style.setProperty('--scrollbar', `${Math.max(0, innerWidth - document.documentElement.clientWidth)}px`);
         const run = ++opens; held = false; if (grow) { grow.cancel(); grow = null; }
-        d.showModal(); document.body.classList.add('dialog-open'); canvas.focus({ preventScroll: true });
+        d.showModal(); document.body.classList.add('dialog-open'); canvas.focus({ preventScroll: true }); if (byKey) say(s, 'arrow keys move  ·  space presses', WH, 2.6);
         size();
         if (still.matches || !d.animate) { wake(); return; }
         // The bench grows out of the card's own picture. It carries one still frame while it travels, and the game
@@ -970,7 +993,7 @@
     const play = document.createElement('button'); play.type = 'button'; play.className = 'game-play'; play.setAttribute('aria-label', `Play “${game.title}”`);
     play.innerHTML = '<span class="game-play-icon" aria-hidden="true"></span>Play';
     const p = { thumb, game, canvas, ctx, name, play, s: null, ready: false, dead: false, visible: false };
-    thumb.addEventListener('click', () => { if (p.dead) return; (bench ||= makeBench()).open(p); });
+    thumb.addEventListener('click', (e) => { if (p.dead) return; (bench ||= makeBench()).open(p, e.detail === 0 && e.isTrusted); });
     thumb.append(name, play); thumb.classList.add('has-game');
     posters.push(p);
   });

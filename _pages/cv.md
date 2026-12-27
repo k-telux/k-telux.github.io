@@ -3,23 +3,22 @@ layout: editorial
 title: Curriculum vitae
 permalink: /cv/
 kicker: CURRICULUM VITAE
-lede: Education, research experience, and the skills developed along the way.
+lede: CV of Zhongqi Xiu, PhD student in chemistry at Brown University. Optical spectroscopy, single-photon measurement, cold-atom optics and nanofabrication.
 redirect_from:
 - /resume
 ---
 
 <div class="horizon-cv">
-  <section class="cv-focus" aria-labelledby="cv-current-heading">
+  <header class="cv-print-head" aria-hidden="true"><p class="cv-print-name">Zhongqi Xiu</p><p>zhongqi_xiu@brown.edu · +1 (401) 255-3114 · Providence, Rhode Island<br>k-telux.github.io · github.com/k-telux · orcid.org/0009-0003-8918-9363</p></header>
+
+  <section class="cv-focus" aria-labelledby="cv-summary">
     <div class="cv-focus-copy">
-      <p class="cv-kicker">Brown University · 2025 — Present</p>
-      <h2 id="cv-current-heading">Light, matter,<br> and what comes next</h2>
-      <p>PhD student in chemistry, studying excitonic physics, quantum states, and two-dimensional materials in <a href="https://www.yusongbai.org/">Yusong Bai’s Group</a>.</p>
+      <h2 id="cv-summary">Summary</h2>
+      <p>PhD student in chemistry at Brown University, in <a href="https://www.yusongbai.org/">Yusong Bai’s Group</a>, working on excitonic physics, quantum states and two-dimensional materials. Experience in optical spectroscopy, single-photon measurement, cold-atom optics, ultrahigh vacuum and nanofabrication.</p>
     </div>
     <div class="cv-download">
-      <h3>Prefer a printable copy?</h3>
-      <p>Current experience is listed below.</p>
-      <a class="button" href="/assets/xzq_Resume.pdf" download>Undergraduate CV <span aria-hidden="true">↓</span><span class="cv-pdf-label">PDF</span></a>
-      <p class="cv-updated">Content last updated <time datetime="2026-10-08">8 October 2026</time></p>
+      <a class="button" href="/assets/Zhongqi_Xiu_CV.pdf?v=2026-12-27" download="Zhongqi_Xiu_CV.pdf">Download CV <span aria-hidden="true">↓</span><span class="cv-pdf-label">PDF</span></a>
+      <p class="cv-updated">Updated <time datetime="2026-12-27">27 December 2026</time></p>
     </div>
   </section>
 
@@ -29,77 +28,101 @@ redirect_from:
   </div>
 
   <nav class="cv-section-nav" aria-label="CV sections">
-    <a href="#education">Education</a><a href="#research-experience">Research</a><a href="#paper">Publication</a><a href="#honors">Honors & teaching</a><a href="#skills">Skills & training</a>
+    <a href="#skills">Skills</a><a href="#research-experience">Research</a><a href="#publications">Publications</a><a href="#software">Software</a><a href="#education">Education</a><a href="#honors">Honors</a><a href="#teaching">Teaching</a><a href="#coursework">Coursework</a>
   </nav>
 
-  <section class="cv-section" aria-labelledby="education">
-    <div class="cv-section-heading"><h2 id="education">A path through physics</h2><p>Education & academic appointments</p></div>
-    <ol class="cv-timeline">
-      <li><p class="cv-date">2025 — Present</p><div><h3>Brown University</h3><p>Graduate student in the chemistry PhD program</p></div></li>
-      <li><p class="cv-date">2024 — 2025</p><div><h3>Rice University</h3><p>Visiting scholar at the Smalley-Curl Institute</p></div></li>
-      <li><p class="cv-date">2021 — 2025</p><div><h3>University of Science and Technology of China</h3><p>Bachelor’s degree in physics</p></div></li>
-    </ol>
+  <section class="cv-section" aria-labelledby="skills">
+    <div class="cv-section-heading"><h2 id="skills">Technical skills</h2></div>
+    <dl class="cv-rows">
+      <div><dt>Optics</dt><dd>Optical path design and coupling, fiber alignment, mode testing of laser beams</dd></div>
+      <div><dt>Spectroscopy</dt><dd>Photoluminescence, Raman, reflectance, time-correlated (TCSPC) and polarization-resolved spectroscopy, Hanbury Brown and Twiss (HBT) interferometry</dd></div>
+      <div><dt>Nanofabrication</dt><dd>Lithography, thin-film deposition, dry and wet etching, 2D heterostructure stacking and transfer</dd></div>
+      <div><dt>Vacuum and electronics</dt><dd>Ultrahigh-vacuum systems, microwave and radio-frequency control electronics, STM32 control boards, PCB design</dd></div>
+      <div><dt>Programming</dt><dd>Python, C/C++, HTML/CSS</dd></div>
+      <div><dt>Software</dt><dd>MATLAB, LabVIEW, COMSOL, SolidWorks, Keil, Anaconda</dd></div>
+      <div><dt>English</dt><dd>TOEFL 99 (reading 26, listening 27, speaking 22, writing 24)</dd></div>
+    </dl>
   </section>
 
   <section class="cv-section" aria-labelledby="research-experience">
-    <div class="cv-section-heading"><h2 id="research-experience">Research in practice</h2></div>
+    <div class="cv-section-heading"><h2 id="research-experience">Research experience</h2></div>
     <div class="cv-research-list">
-      <article class="cv-research-card" aria-labelledby="single-photon-emitter-creation-in-few-layer-2d-materials">
-        <header><p class="cv-date">2024 · Rice University</p><h3 id="single-photon-emitter-creation-in-few-layer-2d-materials">Single-photon emitter creation in few-layer 2D materials</h3></header>
-        <p class="cv-mentors">Supervisors: <a href="https://scholar.google.com/citations?user=lm68m7kAAAAJ&amp;hl=en">Wenjing Wu</a> and <a href="https://profiles.rice.edu/faculty/shengxi-huang">Prof. Shengxi Huang</a><br><a href="https://scopelab.rice.edu/">SCOPE Lab</a></p>
+      <article class="cv-research-card" aria-labelledby="cv-brown">
+        <header><p class="cv-date">2025 – present · Brown University</p><h3 id="cv-brown">Polarons in 2D heterostructures</h3></header>
+        <p class="cv-mentors">Supervisor: <a href="https://www.yusongbai.org/">Prof. Yusong Bai</a>, Bai Group</p>
+      </article>
+      <article class="cv-research-card" aria-labelledby="cv-rice">
+        <header><p class="cv-date">2024 · Rice University</p><h3 id="cv-rice">Single-photon emitters in few-layer 2D materials</h3></header>
+        <p class="cv-mentors">Supervisors: <a href="https://scholar.google.com/citations?user=lm68m7kAAAAJ&amp;hl=en">Wenjing Wu</a> and <a href="https://profiles.rice.edu/faculty/shengxi-huang">Prof. Shengxi Huang</a>, <a href="https://scopelab.rice.edu/">SCOPE Lab</a></p>
         <ul>
-          <li>Carried out optical spectroscopy measurements including photoluminescence (PL), Raman, and time-correlated single-photon counting (TCSPC) on hBN-encapsulated WSe<sub>2</sub> and WS<sub>2</sub> monolayers integrated with strain-engineered substrates.</li>
-          <li>Examined single-photon emission quality through photon-statistics measurements, obtaining the second-order correlation function <i>g</i><sup>(2)</sup>(τ) using Hanbury Brown and Twiss (HBT) interferometry.</li>
+          <li>Measured photoluminescence (PL), Raman and time-correlated single-photon counting (TCSPC) on hBN-encapsulated WSe<sub>2</sub> and WS<sub>2</sub> monolayers on strain-engineered substrates.</li>
+          <li>Measured the second-order correlation function <i>g</i><sup>(2)</sup>(τ) by Hanbury Brown and Twiss (HBT) interferometry to assess the quality of the single-photon emission.</li>
         </ul>
       </article>
-      <article class="cv-research-card" aria-labelledby="single-atom-trapping-technique-based-on-movable-optical-lattices">
-        <header><p class="cv-date">2022 — 2024 · USTC</p><h3 id="single-atom-trapping-technique-based-on-movable-optical-lattices">Single-atom trapping with movable optical lattices</h3></header>
-        <p>This program was proposed to trap single atoms and combine fluorescence detection with movable optical lattices for high-precision control of atomic positions.</p>
-        <p class="cv-mentors">Supervisors: <a href="https://faculty.ustc.edu.cn/wangjian1">Dr. Jian Wang</a> and <a href="http://lqcc.ustc.edu.cn/cfli/">Prof. Chuanfeng Li</a><br><a href="https://lqcc.ustc.edu.cn/">CAS Key Laboratory of Quantum Information</a></p>
+      <article class="cv-research-card" aria-labelledby="cv-ustc">
+        <header><p class="cv-date">2022 – 2024 · USTC</p><h3 id="cv-ustc">Single-atom trapping with movable optical lattices</h3></header>
+        <p class="cv-mentors">Supervisors: <a href="https://faculty.ustc.edu.cn/wangjian1">Dr. Jian Wang</a> and <a href="http://lqcc.ustc.edu.cn/cfli/">Prof. Chuanfeng Li</a>, <a href="https://lqcc.ustc.edu.cn/">CAS Key Laboratory of Quantum Information</a></p>
         <ul>
-          <li>Participated in setting up the optical path in a magneto-optical trap (MOT) for <sup>87</sup>Rb. Independently built the double-pass configuration to adjust the frequency of cooling light with Bragg diffraction.</li>
-          <li>Led the building and testing of the second ultrahigh-vacuum system with optical access, mounting an Rb atom dispenser for the MOT and optical dipole traps for ensembles and single atoms. The system reached 3 × 10<sup>−11</sup> Torr.</li>
-          <li>Independently pre-treated the optical fiber for use in the vacuum system and tested the mode-field diameter of the treated single-mode fiber to optimize mode matching between the cavity and fiber.</li>
-          <li>Independently designed control circuits and installed control electronics—including the microwave amplifier, radio-frequency switch, and radio-frequency generator—into integrated chassis to facilitate connections between electrical devices in the optical path.</li>
-          <li>Achieved atom control for 3 seconds <span class="cv-unpublished">(unpublished)</span>.</li>
+          <li>Helped set up the optical path of a magneto-optical trap (MOT) for <sup>87</sup>Rb. Independently built the double-pass configuration that adjusts the frequency of the cooling light by Bragg diffraction.</li>
+          <li>Led the building and testing of the second ultrahigh-vacuum system with optical access, which holds an Rb atom dispenser for the MOT and optical dipole traps for ensembles and single atoms. The system reached 3 × 10<sup>−11</sup> Torr.</li>
+          <li>Independently pre-treated the optical fiber for the vacuum system and measured the mode-field diameter of the treated single-mode fiber, to optimize mode matching between the cavity and the fiber.</li>
+          <li>Independently designed control circuits and installed the control electronics (microwave amplifier, radio-frequency switch, radio-frequency generator) in integrated chassis.</li>
+          <li>Reached an atom control time of 3 seconds <span class="cv-unpublished">(unpublished)</span>.</li>
         </ul>
       </article>
     </div>
+    <p class="cv-more"><a class="text-link" href="/projects/">All research projects <span aria-hidden="true">→</span></a></p>
   </section>
 
-  <section class="cv-section cv-publication" aria-labelledby="paper">
-    <div class="cv-section-heading"><h2 id="paper">Selected publication</h2><a class="text-link" href="/publications/">All publications <span aria-hidden="true">→</span></a></div>
-    <article class="cv-paper">
-      <div class="cv-paper-meta"><p>Nano Letters</p><span>2025</span></div>
-      <div><h3 id="ultrahigh-purity-single-photon-emission-from-2d-wse2-via-effective-suppression-of-classical-emission"><a href="https://pubs.acs.org/doi/abs/10.1021/acs.nanolett.5c01718">Ultrahigh-Purity Single-Photon Emission from 2D WSe<sub>2</sub> via Effective Suppression of Classical Emission</a></h3><p>Wenjing Wu, Alex Strasser, <strong>Zhongqi Xiu</strong> … Shuo Sun, Junichiro Kono, Xiaofeng Qian, Shengxi Huang</p><a class="text-link" href="https://doi.org/10.1021/acs.nanolett.5c01718">Read the paper <span aria-hidden="true">↗</span></a></div>
-    </article>
+  <section class="cv-section" aria-labelledby="publications">
+    <div class="cv-section-heading"><h2 id="publications">Publications</h2></div>
+    <ol class="cv-entries">
+      <li><h3><a href="https://doi.org/10.1021/acs.nanolett.5c01718">Ultrahigh-Purity Single-Photon Emission from 2D WSe<sub>2</sub> via Effective Suppression of Classical Emission</a></h3><p>Wenjing Wu, Alex Strasser, <strong>Zhongqi Xiu</strong>, et al.</p><p><em>Nano Letters</em> 25 (29), 11226–11233 (2025)</p></li>
+      <li><h3>Substrate-Dependent Interlayer Coupling in MnBi<sub>2</sub>Te<sub>4</sub></h3><p>Wenjing Wu, Jiangxu Li, <strong>Zhongqi Xiu</strong>, et al.</p><p>Manuscript in progress</p></li>
+    </ol>
   </section>
 
-  <section class="cv-section cv-recognition" aria-labelledby="honors">
-    <div>
-      <div class="cv-section-heading"><h2 id="honors">Recognition</h2><p>Scholarships & awards</p></div>
-      <ul class="cv-awards">
-        <li><span>2023</span><p>Chung-Yao Chao Talent Program Scholarship</p></li>
-        <li><span>2022, 2023</span><p>Outstanding Student Scholarship, Silver Prize <em>Top 10%</em></p></li>
-        <li><span>2022</span><p>Endeavor Scholarship <em>Top 5%</em></p></li>
-        <li><span>2022</span><p>First Prize in the electromagnetism course essay competition <em>IYPT 2022</em></p></li>
-      </ul>
-    </div>
-    <aside class="cv-teaching" aria-labelledby="teaching-assistant">
-      <p class="cv-kicker" id="teaching-assistant">Teaching assistant</p>
-      <h3 id="optics-b-fall-2023">Optics B</h3>
-      <p class="cv-date">Fall 2023</p>
-      <dl><div><dt>Instructor</dt><dd>Prof. Zheng Xi</dd></div><div><dt>Course credits</dt><dd>3</dd></div><div><dt>Class</dt><dd>58 juniors</dd></div></dl>
-      <a class="text-link" href="http://icourse.club/course/22022">Course website <span aria-hidden="true">↗</span></a>
-    </aside>
+  <section class="cv-section" aria-labelledby="software">
+    <div class="cv-section-heading"><h2 id="software">Software</h2></div>
+    <dl class="cv-rows">
+      <div><dt><a href="https://github.com/k-telux/OpticalModeler">OpticalModeler</a></dt><dd>Agent Skill that guides a coding agent from a schematic or lab photos to an editable 3D optical bench in Blender. Python, open source, 145 GitHub stars in December 2026.</dd></div>
+      <div><dt><a href="https://github.com/k-telux/Labview2Python">Labview2Python</a></dt><dd>Agent Skill for moving LabVIEW measurement software to Python, with a simulator, an interface and checks that the data match.</dd></div>
+      <div><dt><a href="https://github.com/k-telux/SciReviewWriter">SciReviewWriter</a></dt><dd>Agent Skill for scientific reviews in LaTeX in which each claim is traced to its source.</dd></div>
+      <div><dt><a href="https://github.com/k-telux/SPE-purity">SPE-purity</a></dt><dd>Two Windows tools for the SCOPE Lab at Rice: heatmaps with spectrum fitting, and Raman and PL plots with fitted curves.</dd></div>
+    </dl>
   </section>
 
-  <section class="cv-section" aria-labelledby="skills">
-    <div class="cv-section-heading"><h2 id="skills">A working toolkit</h2><p>Experimental methods, computation & academic training</p></div>
-    <div class="cv-toolkit">
-      <article aria-labelledby="operation-proficiency"><h3 id="operation-proficiency">Experimental methods</h3><h4 id="optical-path-construction">Optical path construction</h4><ul><li>Coupling and design of optical paths</li><li>Fiber alignment in different instruments and mode testing of laser beams</li></ul><h4 id="sample-characterization">Sample characterization</h4><ul><li>Optical spectroscopy: photoluminescence, time-correlated spectroscopy, Raman spectroscopy, reflectance, polarization-resolved spectroscopy, and HBT interferometry</li><li>Thin-film deposition, lithography, dry and wet etching, and 2D heterostructure stacking and transfer</li></ul></article>
-      <article aria-labelledby="computational-skills"><h3 id="computational-skills">Computation & language</h3><dl class="cv-skill-list"><div><dt>Programming languages</dt><dd>Python, C/C++, HTML/CSS</dd></div><div><dt>Tools & frameworks</dt><dd>Anaconda, MATLAB, Solidworks, LabVIEW, Keil, Comsol</dd></div><div><dt>English</dt><dd>TOEFL: 99<br><span>Reading 26 · Listening 27<br>Speaking 22 · Writing 24</span></dd></div></dl></article>
-    </div>
-    <div class="cv-coursework" aria-labelledby="key-courses-taken"><h3 id="key-courses-taken">Key coursework</h3><div class="cv-course-grid"><section aria-labelledby="math"><h4 id="math">Mathematics</h4><p>Mathematical Analysis, Function of Complex Variable, Computational Method, Equations of Mathematical Physics, Computational Physics</p></section><section aria-labelledby="physics"><h4 id="physics">Physics</h4><p>Atomic Physics, Electrodynamics, Quantum Mechanics, Technique of Quantum Information, Laser Principle and Technology, Advanced Photon Physics, Fundamentals of Modern Optics, Engineering Optics, Solid State Physics, Quantum Optics</p></section></div></div>
+  <section class="cv-section" aria-labelledby="education">
+    <div class="cv-section-heading"><h2 id="education">Education and appointments</h2></div>
+    <ol class="cv-timeline">
+      <li><p class="cv-date">2025 – present</p><div><h3>Brown University</h3><p>PhD student in chemistry</p></div></li>
+      <li><p class="cv-date">2024 – 2025</p><div><h3>Rice University</h3><p>Visiting scholar at the Smalley-Curl Institute</p></div></li>
+      <li><p class="cv-date">2021 – 2025</p><div><h3>University of Science and Technology of China</h3><p>Bachelor’s degree in physics, focused on optics and optical engineering</p><p>Bachelor’s thesis: <a href="/assets/bachelor_thesis.pdf">Programmable strain tuning of 2D single-photon emitters</a></p></div></li>
+    </ol>
+  </section>
+
+  <section class="cv-section" aria-labelledby="honors">
+    <div class="cv-section-heading"><h2 id="honors">Honors and awards</h2></div>
+    <ul class="cv-awards">
+      <li><span>2023</span><p>Chung-Yao Chao Talent Program Scholarship</p></li>
+      <li><span>2022, 2023</span><p>Outstanding Student Scholarship, Silver Prize <em>Top 10%</em></p></li>
+      <li><span>2022</span><p>Endeavor Scholarship <em>Top 5%</em></p></li>
+      <li><span>2022</span><p>First Prize in the electromagnetism course essay competition <em>IYPT 2022</em></p></li>
+    </ul>
+  </section>
+
+  <section class="cv-section" aria-labelledby="teaching">
+    <div class="cv-section-heading"><h2 id="teaching">Teaching</h2></div>
+    <ol class="cv-timeline">
+      <li><p class="cv-date">Fall 2023</p><div><h3>Teaching assistant, Optics B</h3><p>58 juniors, 3 credits. Instructor: Prof. Zheng Xi. <a href="http://icourse.club/course/22022">Course website</a></p></div></li>
+    </ol>
+  </section>
+
+  <section class="cv-section" aria-labelledby="coursework">
+    <div class="cv-section-heading"><h2 id="coursework">Coursework</h2></div>
+    <dl class="cv-rows">
+      <div><dt>Physics</dt><dd>Atomic Physics, Electrodynamics, Quantum Mechanics, Technique of Quantum Information, Laser Principle and Technology, Advanced Photon Physics, Fundamentals of Modern Optics, Engineering Optics, Solid State Physics, Quantum Optics</dd></div>
+      <div><dt>Mathematics</dt><dd>Mathematical Analysis, Function of Complex Variable, Computational Method, Equations of Mathematical Physics, Computational Physics</dd></div>
+    </dl>
   </section>
 </div>

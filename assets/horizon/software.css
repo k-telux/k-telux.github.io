@@ -7,6 +7,14 @@
   background: var(--om-bg); color: var(--om-text); border-radius: 28px; overflow: hidden; isolation: isolate; }
 .om h2, .om h3 { color: #fff; }
 
+/* what is on this page: it is long, and holds four different things */
+.page-links { display: flex; flex-wrap: wrap; gap: 0 28px; margin: 0 0 18px; }
+.page-links a { display: inline-flex; align-items: center; min-height: 44px; font-size: 16px; font-weight: 500; color: var(--muted); text-decoration: none; }
+.page-links a:hover { color: var(--accent); text-decoration: underline; }
+.om, .tool-section, .try-section, .bench-section { scroll-margin-top: 24px; }
+.try-section { margin-top: 96px; }
+@media (max-width: 720px) { .try-section { margin-top: 64px; } }
+
 /* stage */
 .om-stage { position: relative; min-height: clamp(560px, 68vh, 740px); display: flex; align-items: center; overflow: hidden; }
 .om-backdrop { position: absolute; inset: 0 0 0 28%; z-index: -2; }
@@ -62,13 +70,13 @@
 .om-pillar h3 { font-size: 22px; margin: 10px 0 10px; }
 .om-pillar p { margin: 0; font-size: 16px; color: #b9c7d3; }
 
-.om-renders { display: grid; grid-template-columns: 2fr 1fr; grid-template-rows: auto auto; gap: 16px; margin-top: 56px; }
+.om-renders { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 20px; margin-top: 56px; }
 .om-render { margin: 0; min-width: 0; }
-.om-render-wide { grid-row: span 2; }
 .om-render .gallery-image { display: block; border-radius: 18px; overflow: hidden; background: #000; border: 1px solid var(--om-line); }
 .om-render img { width: 100%; height: 100%; object-fit: cover; aspect-ratio: 16 / 10; }
-.om-render-wide img { aspect-ratio: auto; min-height: 100%; }
-.om-render-wide .gallery-image { height: calc(100% - 38px); }
+.om-render-top img { object-position: 50% 100%; }
+.om-render-in .gallery-image { background: #fff; }
+.om-render-in img { object-fit: contain; padding: 10px; }
 .om-render figcaption { padding-top: 10px; font-size: 14px; color: var(--om-muted); }
 .om-render figcaption b { color: #e7edf2; font-weight: 600; }
 
@@ -147,10 +155,6 @@
 /* layout */
 @media (max-width: 1000px) {
   .om-pillars { grid-template-columns: 1fr; }
-  .om-renders { grid-template-columns: 1fr 1fr; }
-  .om-render-wide { grid-column: 1 / -1; grid-row: auto; }
-  .om-render-wide .gallery-image { height: auto; }
-  .om-render-wide img { aspect-ratio: 16 / 9; }
   .om-verdicts dl { grid-template-columns: 1fr; }
 }
 @media (max-width: 720px) {

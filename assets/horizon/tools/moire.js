@@ -1,4 +1,4 @@
-/* Moiré and supermoiré on the Tools page: two or three honeycomb flakes drawn one over another, and the dials that
+/* Moiré and supermoiré on the software page: two or three honeycomb flakes drawn one over another, and the dials that
    set how they beat (after Jiaqi Cai's "Graphene Moiré"). As it opens, every layer is drawn in the same dark line on a
    grey flake, so the pattern is all there is to see, and the one colour marks one period; the colours are the
    visitor's to change. The picture is redrawn only when something changes. */
@@ -51,8 +51,9 @@
   };
   const ORDER = { 2: ['th', 'mis', 'a', 'lw'], 3: ['t1', 't2', 'mis', 'a', 'lw'] };
   const TURN = { 2: ['th', 0, 30], 3: ['t2', -15, 15] }; // what a drag on the picture turns
-  // where each view starts: the lattice is sized against the flake (radius R), so a phone shows the same picture
-  const start = (m, R) => m === 2 ? { th: 3, mis: 3.93, a: clamp(R / 34, A0, A1), lw: .2 } : { t1: 8, t2: 8, mis: 0, a: clamp(R / 92, A0, A1), lw: .18 };
+  // where each view starts. fit: the lattice constant as a share of the flake's radius, so that a phone shows the same
+  // picture as a wide screen; it holds until the zoom is set by hand
+  const start = (m) => m === 2 ? { th: 3, mis: 3.93, fit: 1 / 34, lw: .2 } : { t1: 8, t2: 8, mis: 0, fit: 1 / 92, lw: .18 };
 
   /* Each layer is a turn and a size against the bottom one. Its reciprocal lattice is the bottom layer's multiplied by
      the complex number z = e^{iθ} / size, so the beat of two layers is the lattice multiplied by w = z₁ − z₂: its period
@@ -111,7 +112,23 @@
 
   let mode = 2, P = {}, R = 0, top = 0, hot = false, drag = null, queued = false, widgets = [], light = false, slow = 0, moved = -1e9, settle = 0;
   const tiles = new Map(); // the last few lattices drawn, by size and line width
-  const params = () => P[mode] || (P[mode] = start(mode, R));
+  /* A setting has an address, which Copy link gives: ?moire= the number of layers, then the dials in their order. The zoom
+     is written against the size of the flake, so that the picture is the same on another screen; the colours are added
+     when they are not the ones the page opens with. */
+  const SIZE = { th: [0, 30], t1: [0, 15], t2: [-15, 15], mis: [0, 8], a: [0, 1], lw: [.05, .35] };
+  const shared = (() => {
+    const [m, ...v] = (new URLSearchParams(location.search).get('moire') || '').split('_').map(Number);
+    if (!ORDER[m] || v.length !== ORDER[m].length || !v.every(isFinite)) return null;
+    return { m, p: Object.fromEntries(ORDER[m].map((k, i) => [k, clamp(v[i], ...SIZE[k])])) };
+  })();
+  if (shared) { const c = (new URLSearchParams(location.search).get('ink') || '').split('_'), h = (x) => (x ? `#${x}` : ''), d = { lines: c.slice(0, 3).map(h), flake: h(c[3]), bg: h(c[4]), mark: h(c[5]), split: c[6] === '1' }; if (c.length === 7 && valid(d)) C = copy(d); else C = copy(PRESETS.Slate); }
+  const address = () => {
+    const p = params(), at = new URL(location.pathname, location.origin), num = (x, n) => String(+x.toFixed(n));
+    at.search = `moire=${[mode, ...ORDER[mode].map((k) => (k === 'a' ? num(p.fit || p.a / R, 5) : num(p[k], 3)))].join('_')}`;
+    if (JSON.stringify(C) !== JSON.stringify(copy(PRESETS.Slate))) at.search += `&ink=${[...C.lines, C.flake, C.bg, C.mark].map((x) => x.slice(1)).join('_')}_${C.split ? 1 : 0}`;
+    at.hash = 'moire'; return at.href;
+  };
+  const params = () => P[mode] || (P[mode] = shared && shared.m === mode ? { ...shared.p, fit: shared.p.a } : start(mode));
   const cells = (w) => abs(w) > 1e-5 ? 1 / abs(w) : Infinity;
   const inA = (c) => c > 9999 ? '∞' : `${c.toFixed(c < 100 ? 1 : 0)} a`;
   const inNm = (nm) => !isFinite(nm) || nm > 99999 ? '' : nm < 1000 ? `${nm.toFixed(nm < 100 ? 1 : 0)} nm` : `${(nm / 1000).toFixed(nm < 1e4 ? 2 : 1)} µm`;
@@ -152,7 +169,8 @@
     if (moving && !light) requestAnimationFrame((next) => { if (next - now > 28) { if (++slow >= 3) light = true; } else slow = Math.max(0, slow - 1); });
     if (canvas.width !== cw || canvas.height !== ch) { canvas.width = cw; canvas.height = ch; }
     R = Math.min(w, h) / 2 - 10; if (R < 30) return;
-    const p = params(), L = layers(mode, p), radii = RADII[mode], b = beats(mode, p);
+    const p = params(); if (p.fit) p.a = clamp(p.fit * R, A0, A1);
+    const L = layers(mode, p), radii = RADII[mode], b = beats(mode, p);
     top = R * radii[radii.length - 1];
     const key = `${dpr}/${p.a.toFixed(3)}/${p.lw.toFixed(3)}`; let lattice = tiles.get(key);
     if (!lattice) { lattice = tile(dpr, p.a, p.lw); tiles.set(key, lattice); if (tiles.size > 3) tiles.delete(tiles.keys().next().value); }
@@ -180,7 +198,7 @@
       row.innerHTML = '<span class="mt-dial-name"></span><output></output><span class="mt-track"><input type="range" min="0" max="1000" step="1"></span>';
       row.firstChild.textContent = d.label;
       const input = row.querySelector('input'), out = row.querySelector('output');
-      input.addEventListener('input', () => { const p = params(); let v = d.set(input.value / 1000); if (d.marks) v = near(v, d.marks(p, mode), d.by); p[k] = v; touch(); });
+      input.addEventListener('input', () => { const p = params(); let v = d.set(input.value / 1000); if (d.marks) v = near(v, d.marks(p, mode), d.by); p[k] = v; if (k === 'a') p.fit = 0; touch(); });
       dialBox.append(row); widgets.push({ k, d, input, out, ticks: [] });
     });
     root.dataset.layers = mode;
@@ -215,7 +233,14 @@
   if (splitBox) splitBox.addEventListener('change', () => { C.split = splitBox.checked; if (!C.split) C.lines = [C.lines[0], C.lines[0], C.lines[0]]; palette(); keep(); redraw(); });
 
   radios.forEach((r) => r.addEventListener('change', () => { if (!r.checked) return; mode = +r.value; build(); palette(); redraw(); }));
-  const reset = el('reset'); if (reset) reset.addEventListener('click', () => { P[mode] = start(mode, R); redraw(); });
+  const reset = el('reset'); if (reset) reset.addEventListener('click', () => { P[mode] = start(mode); redraw(); });
+
+  const link = el('link'); if (link) link.addEventListener('click', async () => {
+    const text = address(); let done = true;
+    try { await navigator.clipboard.writeText(text); }
+    catch (err) { const t = document.createElement('textarea'); t.value = text; root.append(t); t.select(); done = document.execCommand('copy'); t.remove(); }
+    link.textContent = done ? 'Link copied' : 'Copy failed'; clearTimeout(link.back); link.back = setTimeout(() => { link.textContent = 'Copy link'; }, 1800);
+  });
 
   // a drag on the picture turns the top flake, geared down: the fine control
   const off = (e) => { const r = canvas.getBoundingClientRect(); return Math.hypot(e.clientX - r.left - r.width / 2, e.clientY - r.top - r.height / 2); };
@@ -232,7 +257,9 @@
   canvas.addEventListener('pointerup', drop); canvas.addEventListener('pointercancel', drop);
   canvas.addEventListener('pointerleave', () => { if (hot && !drag) { hot = false; canvas.classList.remove('is-hot'); redraw(); } });
 
-  root.dial = (k, v) => { if (k) { params()[k] = v; touch(); } return { mode, light, ...params(), colours: C }; }; // (for the console and the tests)
+  root.dial = (k, v) => { if (k) { params()[k] = v; if (k === 'a') params().fit = 0; touch(); } return { mode, light, ...params(), colours: C }; }; // (for the console and the tests)
+  root.address = address;
+  if (shared) radios.forEach((r) => { r.checked = +r.value === shared.m; });
   mode = +(radios.find((r) => r.checked) || { value: 2 }).value === 3 ? 3 : 2;
   build(); palette(); root.classList.add('is-live');
   // (beside the picture the colours start folded away where the window is too short to show them with everything else)

@@ -90,3 +90,10 @@
   .hero-backdrop img.is-drift { animation: hero-drift 14s ease-out both; }
   @keyframes hero-drift { from { transform: scale(1.07); } to { transform: scale(1); } }
 }
+
+/* the first screen: its two sentences are read before anything else, so they are set larger */
+.design--horizon .horizon-intro .horizon-lede { max-width: 860px; margin-bottom: 24px; font-size: 33px; line-height: 1.32; }
+.design--horizon .horizon-intro .horizon-bio { max-width: 820px; font-size: 21px; line-height: 1.62; }
+.design--horizon .horizon-intro .horizon-actions { margin-top: 32px; }
+@media (max-width: 1000px) { .design--horizon .horizon-intro .horizon-lede { font-size: 30px; } .design--horizon .horizon-intro .horizon-bio { font-size: 20px; } }
+@media (max-width: 720px) { .design--horizon .horizon-intro .horizon-lede { font-size: 27px; } .design--horizon .horizon-intro .horizon-bio { font-size: 19.5px; } }

@@ -3,10 +3,10 @@ layout: editorial
 title: Talks & teaching
 permalink: /resource/
 kicker: RESOURCES / TALKS & TEACHING
-lede: Slides from group meetings and journal clubs, practical tools, and materials from teaching optics.
+lede: Slides from group meetings and journal clubs, and materials from an optics course.
 ---
 
-<link rel="stylesheet" href="/assets/horizon/resource.css?v=2">
+<link rel="stylesheet" href="/assets/horizon/resource.css?v=3">
 
 <section class="fm" aria-labelledby="slides-heading" data-fm>
 <div class="section-heading compact"><h2 id="slides-heading">Slide library</h2><span class="small-note">19 decks · preview as PDF in the browser, or download the original PowerPoint</span></div>

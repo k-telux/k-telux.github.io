@@ -1,11 +1,21 @@
 /* Site identity: one display serif for headings, and one recurring mark, the beam from OpticalModeler
    (cyan → violet → coral), so every page reads as the same site. Loaded after the other Horizon layers. */
 :root {
-  --display: "Newsreader", "Iowan Old Style", Georgia, "PingFang SC", "Microsoft YaHei", serif;
+  --display: "Newsreader", "Newsreader Georgia", "Newsreader Noto", "Iowan Old Style", Georgia, "PingFang SC", "Microsoft YaHei", serif;
   --beam-cyan: #22b8e6; --beam-violet: #8f62ff; --beam-coral: #ff5a6e;
   --beam: linear-gradient(90deg, var(--beam-cyan), var(--beam-violet) 55%, var(--beam-coral));
   --label: #33414f;
 }
+
+/* Until Newsreader arrives a heading is set in the device's own serif, scaled to Newsreader's width, so that no title
+   changes its number of lines when the font is swapped in. */
+@font-face { font-family: "Newsreader Georgia"; font-weight: 500 700; src: local("Georgia Bold"), local("Georgia"); size-adjust: 85.4%; ascent-override: 84.9%; descent-override: 32.2%; line-gap-override: 0%; }
+@font-face { font-family: "Newsreader Noto"; font-weight: 500 700; src: local("Noto Serif Bold"), local("NotoSerif-Bold"), local("Noto Serif"); size-adjust: 88.5%; ascent-override: 81.9%; descent-override: 31.1%; line-gap-override: 0%; }
+
+/* the words that name a research direction, wherever they appear: set like the topic tags on the research cards, a soft
+   tint of the accent behind the ink. (A link is underlined, so the two cannot be taken for each other.) */
+.design--horizon .key { padding: .06em .28em .1em; border-radius: .34em; white-space: nowrap; font-weight: 600; color: var(--ink); background: color-mix(in srgb, var(--accent) 11%, transparent); -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+@media print, (forced-colors: active) { .design--horizon .key { background: none; } }
 
 /* headings: a serif with optical sizes; body, navigation and controls stay in the system sans */
 h1, h2, h3 { font-family: var(--display); font-optical-sizing: auto; font-weight: 560; letter-spacing: -.012em; }

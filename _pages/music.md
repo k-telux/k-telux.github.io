@@ -1,9 +1,9 @@
 ---
 permalink: /music/
 layout: editorial
-title: Listening room
+title: Music
 kicker: BEYOND THE LAB
-lede: A few favorite tracks, in full-resolution audio.
+lede: Eight tracks I like, as FLAC files.
 ---
 
 
@@ -13,7 +13,7 @@ lede: A few favorite tracks, in full-resolution audio.
 <section class="music-player" data-asset-base="/assets/music/" aria-label="Music collection">
 <img id="track-cover" src="/assets/music/Somniomancer.jpg" alt="Somniomancer cover art" width="320" height="320">
 <div class="music-player__content">
-<p class="eyebrow">ON THE RECORD</p>
+<p class="eyebrow">NOW PLAYING</p>
 <h2 id="track-title">Somniomancer</h2>
 <p id="track-artist">Crywolf</p>
 <div id="aplayer" class="aplayer-mount" hidden></div>

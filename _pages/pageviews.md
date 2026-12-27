@@ -3,7 +3,7 @@ layout: editorial
 title: Visitor map
 permalink: /pageviews/
 kicker: ELSEWHERE / VISITOR MAP
-lede: A small window into where readers find this corner of the web.
+lede: Where visitors to this site come from.
 ---
 
 <link rel="stylesheet" href="/assets/horizon/visitors.css">

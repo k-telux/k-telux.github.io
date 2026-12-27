@@ -44,11 +44,17 @@
     const count = document.querySelector('#project-count');
     const empty = document.querySelector('#project-empty');
     const clear = document.querySelector('#clear-search');
+    // WSe₂ is found by "WSe2", g⁽²⁾ by "g2", Fabry–Pérot by "fabry-perot", and a plural by its singular
+    const plain = text => text.normalize('NFKD').replace(/[\u0300-\u036f()]/g, '').replace(/[‐-―−]/g, '-').toLowerCase();
+    const texts = new Map(projects.map(project => [project, plain(`${project.textContent} ${project.dataset?.words || ''}`)]));
+    const has = (text, term) => text.includes(term) || (term.length > 3 && text.includes(term.replace(/e?s$/, '')));
+    const areas = [...document.querySelectorAll('.project-areas button')];
+    let area = '';
     const filter = () => {
-      const terms = search.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+      const terms = plain(search.value).trim().split(/\s+/).filter(Boolean);
       let visible = 0;
       projects.forEach(project => {
-        project.hidden = !terms.every(term => project.textContent.toLowerCase().includes(term));
+        project.hidden = !terms.every(term => has(texts.get(project), term)) || (!!area && !(project.dataset.areas || '').split(' ').includes(area));
         if (!project.hidden) visible++;
       });
       groups.forEach(group => { group.hidden = !group.querySelector('.project-item:not([hidden])'); });
@@ -58,6 +64,10 @@
     };
     search.addEventListener('input', filter);
     clear.addEventListener('click', () => { search.value = ''; filter(); search.focus(); });
+    const pick = name => { area = name; areas.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.area === area))); };
+    areas.forEach(button => button.addEventListener('click', () => { pick(button.dataset.area === area ? '' : button.dataset.area); filter(); }));
+    // a link to one project shows it whatever was chosen before
+    window.addEventListener('hashchange', () => { if (area && /^#project-\d+$/.test(location.hash)) { pick(''); filter(); document.querySelector(location.hash)?.scrollIntoView({ block: 'start' }); } });
     filter();
   }
 

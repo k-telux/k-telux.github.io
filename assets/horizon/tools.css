@@ -1,10 +1,11 @@
-/* Tools page. The moiré display sits on the dark instrument panel of the research cards, in one grey with a single
+/* The two tools on the software page. The moiré display sits on the dark instrument panel of the research cards, in one grey with a single
    accent; Formula Studio is a plain two-column bench on the page's own colours. */
 .visually-hidden { position: absolute !important; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
-.mt, .fs { margin-top: 44px; scroll-margin-top: 112px; }
-.fs { margin-top: 88px; }
+.mt { margin-top: 28px; }
+.fs { margin-top: 72px; }
+.mt, .fs { scroll-margin-top: 24px; }
 .mt .section-heading, .fs .section-heading { align-items: center; margin-bottom: 22px; }
-.mt .section-heading h2, .fs .section-heading h2 { font-size: 34px; }
+.mt .section-heading h3, .fs .section-heading h3 { margin: 0; font-size: 26px; }
 
 /* ---- moiré and supermoiré ---- */
 .mt-modes { display: inline-flex; margin: 0; padding: 3px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); }
@@ -73,7 +74,8 @@
 .mt-preset { min-height: 30px; padding: 4px 12px; border: 1px solid rgba(255, 255, 255, .22); border-radius: 999px; background: transparent; color: rgba(255, 255, 255, .8); font: inherit; font-size: 13px; font-weight: 600; line-height: 1; cursor: pointer; transition: border-color .2s, background-color .2s, color .2s; }
 .mt-preset:hover { border-color: rgba(255, 255, 255, .7); }
 .mt-preset[aria-pressed="true"] { border-color: #d6dee6; background: #d6dee6; color: #0c1218; }
-.mt-reset { align-self: flex-start; margin-top: auto; min-height: 36px; padding: 6px 16px; border: 1px solid rgba(255, 255, 255, .24); border-radius: 999px; background: transparent; color: #eef4f8; font: inherit; font-size: 14px; font-weight: 600; line-height: 1; cursor: pointer; transition: border-color .2s, background-color .2s; }
+.mt-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: auto; }
+.mt-reset { min-height: 36px; padding: 6px 16px; border: 1px solid rgba(255, 255, 255, .24); border-radius: 999px; background: transparent; color: #eef4f8; font: inherit; font-size: 14px; font-weight: 600; line-height: 1; cursor: pointer; transition: border-color .2s, background-color .2s; }
 .mt-reset:hover { border-color: rgba(255, 255, 255, .7); background: rgba(255, 255, 255, .08); }
 .mt-reset:focus-visible { outline: 2px solid rgba(255, 255, 255, .8); outline-offset: 3px; }
 .mt:not(.is-live) .mt-side { visibility: hidden; }
@@ -82,11 +84,11 @@
   .mt-panel { grid-template-columns: minmax(0, 1fr); }
   .mt-stage { --tall: max(280px, calc(100dvh - 110px)); }
   .mt-side { gap: 20px; padding: 22px 20px 20px; border-left: 0; border-top: 1px solid rgba(255, 255, 255, .08); }
-  .mt-reset { margin-top: 0; }
+  .mt-actions { margin-top: 0; }
 }
 @media (max-width: 720px) {
   .mt .section-heading, .fs .section-heading { align-items: flex-start; }
-  .mt .section-heading h2, .fs .section-heading h2 { font-size: 28px; }
+  .mt .section-heading h3, .fs .section-heading h3 { font-size: 24px; }
   .mt-panel { border-radius: 16px; }
   .mt-modes span { min-width: 0; padding: 9px 16px; }
   .fs { margin-top: 64px; }
@@ -97,8 +99,8 @@
 .fs-bench { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: 32px; padding: 30px; border: 1px solid var(--line); border-radius: 22px; background: var(--page); }
 .fs-col { min-width: 0; }
 .fs-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 40px; margin-bottom: 10px; }
-.fs-head h3 { margin: 0; font-size: 18px; letter-spacing: -.01em; white-space: nowrap; }
-.fs-head h3 span { margin-right: 8px; font-size: 13px; font-variant-numeric: tabular-nums; letter-spacing: 0; color: var(--accent); }
+.fs-head h4 { margin: 0; font-size: 18px; letter-spacing: -.01em; white-space: nowrap; }
+.fs-head h4 span { margin-right: 8px; font-size: 13px; font-variant-numeric: tabular-nums; letter-spacing: 0; color: var(--accent); }
 .fs-head + .fs-head, .fs-examples + .fs-head { margin-top: 24px; }
 .fs button { min-height: 40px; padding: 8px 14px; border: 1px solid var(--line); border-radius: 10px; background: var(--page); color: var(--ink); font: inherit; font-size: 14.5px; font-weight: 600; line-height: 1.3; cursor: pointer; transition: background-color .15s, color .15s, border-color .15s; }
 .fs button:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }

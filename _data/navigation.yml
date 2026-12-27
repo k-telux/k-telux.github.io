@@ -1,20 +1,20 @@
-# main links links
+# main links
 main:
+
+  - title: "Research"
+    url: /projects/
+
+  - title: "Software"
+    url: /software/
+
+  - title: "Publications"
+    url: /publications/
+
+  - title: "Talks"
+    url: /resource/
 
   - title: "CV"
     url: /cv/
-  
-  - title: "Projects"
-    url: /projects/ 
-
-  - title: "Publications"
-    url: /publications/ 
-
-  - title: "Resources"
-    url: /resource/ 
-
-  - title: "Gallery"
-    url: /gallery/ 
 
   - title: "Contact"
-    url: /contact/ 
+    url: /contact/

@@ -3,7 +3,7 @@
    Works without JavaScript: every folder is a native <details>, every action a plain link. */
 .visually-hidden { position: absolute !important; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 
-.fm { --fm-cols: minmax(0, 1fr) 118px 150px 196px; --fm-ppt: #c4501b; --fm-ease: cubic-bezier(.16, 1, .3, 1); }
+.fm { --fm-cols: minmax(0, 1fr) 118px 150px 196px; --fm-ppt: #a93f10; --fm-ease: cubic-bezier(.16, 1, .3, 1); }
 .fm .section-heading { margin-bottom: 24px; }
 .fm .section-heading h2 { white-space: nowrap; }
 .fm .section-heading .small-note { text-wrap: balance; }

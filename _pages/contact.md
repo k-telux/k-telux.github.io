@@ -3,13 +3,13 @@ permalink: /contact/
 layout: editorial
 title: Let’s talk
 kicker: GET IN TOUCH
-lede: For questions about my work, potential collaborations, or a shared interest in optics and quantum materials.
+lede: Email, calendar and contact form.
 ---
 
 
 <div class="contact-grid">
 <aside class="contact-details" aria-label="Ways to reach me">
-<p class="contact-intro">Always happy to talk about anything related.</p>
+<p class="contact-intro">Happy to talk about optics, 2D materials or lab software.</p>
 <a class="contact-email" href="mailto:zhongqi_xiu@brown.edu">zhongqi_xiu@brown.edu</a>
 <ul class="contact-ways">
 <li><a href="https://calendar.app.google/dbp77AuJixuG6xw7A"><span class="contact-icon"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg></span><span class="contact-way"><strong>Book a meeting</strong><span>Google Calendar</span></span><span class="contact-go" aria-hidden="true">↗</span></a></li>
