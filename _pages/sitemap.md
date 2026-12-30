@@ -18,5 +18,5 @@ lede: Every page on this site.
 <a href="/gallery/"><span>08</span><h2>Gallery</h2><p>Research groups and posters.</p><span aria-hidden="true">↗</span></a>
 <a href="/music/"><span>09</span><h2>Music</h2><p>Eight tracks on my playlist.</p><span aria-hidden="true">↗</span></a>
 <a href="/pageviews/"><span>10</span><h2>Visitor map</h2><p>Where visitors come from.</p><span aria-hidden="true">↗</span></a>
-<a href="/optical-lab/"><span>11</span><h2>Pump–probe bench</h2><p>Trace the light paths and inspect individual optics on two levels.</p><span aria-hidden="true">↗</span></a>
+<a href="/optical-lab/"><span>11</span><h2>Pump–probe spectroscopy</h2><p>Explore the interactive 3D model.</p><span aria-hidden="true">↗</span></a>
 </div>

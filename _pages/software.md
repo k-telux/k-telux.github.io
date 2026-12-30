@@ -3,14 +3,14 @@ layout: editorial
 title: Software
 permalink: /software/
 kicker: SOFTWARE / OPEN SOURCE
-lede: OpticalModeler builds editable 3D optical benches from a schematic or lab photos. Explore a pump–probe experiment, twist a moiré lattice or write a formula in the browser.
+lede: OpticalModeler builds editable 3D optical benches from a schematic or lab photos. You can also twist a moiré lattice or write a formula in the browser.
 card: software
 ---
 
 <link rel="stylesheet" href="/assets/horizon/software.css?v=software-3">
-<link rel="stylesheet" href="/assets/horizon/tools.css?v=tools-5">
+<link rel="stylesheet" href="/assets/horizon/tools.css?v=tools-6">
 
-<nav class="page-links" aria-label="On this page"><a href="#optical-modeler">OpticalModeler</a><a href="#skills">More Agent Skills</a><a href="#try">Try it in the browser</a><a href="#projects">Smaller projects</a></nav>
+<nav class="page-links" aria-label="On this page"><a href="#optical-modeler">OpticalModeler</a><a href="/optical-lab/" id="pump-probe">Interactive 3D bench</a><a href="#skills">More Agent Skills</a><a href="#try">Browser tools</a><a href="#projects">Smaller projects</a></nav>
 
 <section class="om" id="optical-modeler" aria-labelledby="om-title" data-om>
   <div class="om-stage">
@@ -103,17 +103,7 @@ card: software
 </section>
 
 <section class="try-section" id="try" aria-labelledby="try-heading">
-<div class="section-heading"><h2 id="try-heading">Try it in the browser</h2></div>
-<a href="/optical-lab/" class="bench-tour" id="pump-probe">
-  <div class="bench-copy">
-    <span class="bench-label">OpticalModeler · Studio 3.2</span>
-    <h3>Pump–probe spectroscopy</h3>
-    <p>Trace two pulses from the laser to the cryostat and follow the returning light to the spectrometer. Rotate the bench and select an optic to see what it does.</p>
-    <span class="bench-action">Explore the bench <span aria-hidden="true">→</span></span>
-  </div>
-  <img src="/optical-lab/bench.webp" width="1600" height="960" loading="lazy" decoding="async" alt="Two levels of optics with separate paths for the pump, probe and returning signal.">
-</a>
-<p class="bench-attribution">CAD models from Thorlabs, used with permission.</p>
+<div class="section-heading"><h2 id="try-heading">Browser tools</h2></div>
 <section class="mt" id="moire" aria-labelledby="mt-title" data-moire>
 <div class="section-heading compact"><h3 id="mt-title">Moiré lattices</h3><fieldset class="mt-modes"><legend class="visually-hidden">Number of layers</legend><label><input type="radio" name="mt-mode" value="2" checked><span>Moiré</span></label><label><input type="radio" name="mt-mode" value="3"><span>Supermoiré</span></label></fieldset></div>
 <div class="mt-panel">

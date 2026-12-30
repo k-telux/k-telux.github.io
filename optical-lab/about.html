@@ -13,7 +13,7 @@ h1,h2{color:#f3f8ff;line-height:1.14;letter-spacing:-.025em}h1{margin:56px 0 18p
 figure{margin:20px 0}img{width:100%;height:auto;display:block}figcaption,footer{font-size:14px;color:#a8bcd1}footer{border-top:1px solid #344254;padding-top:22px;margin-top:36px}
 </style></head>
 <body><main>
-<nav><a href="./">← Interactive bench</a><a href="/software/#try">Software</a></nav>
+<nav><a href="./">← Interactive bench</a><a href="/#pump-probe">Home</a></nav>
 <h1>Inside the pump–probe bench</h1>
 <p>How does a sample change in the moments after excitation? The pump pulse starts the change. A second pulse probes the sample after a controllable delay.</p>
 <figure><img src="./bench.webp" width="1600" height="960" alt="Two decks of mirrors, filters and lenses. The pump and probe meet on the lower deck, then travel up to the cryostat."><figcaption>Studio 3.2 · A two-level reconstruction in OpticalModeler. Beam colors identify paths, not the wavelengths you would see.</figcaption></figure>
@@ -23,6 +23,7 @@ figure{margin:20px 0}img{width:100%;height:auto;display:block}figcaption,footer{
 <h2>Follow the return</h2>
 <p>The returning signal travels through the collection optics, the reflective scanner and the spectrometer entrance slit. A separate white-light arm forms the camera image. Use the layers button to switch between pump–probe, power monitoring, continuous-wave excitation and imaging.</p>
 <h2>Inspect an optic</h2>
+<p>Select the variable ND filter and drag Transmission. The stage slides a strip of graded glass across a fixed pump beam. The scale illustrates attenuation, not a measured calibration.</p>
 <p>Drag to orbit and scroll or pinch to zoom. Right-drag or move two fingers together to pan. Select a component for its role, or press <b>/</b> and search for a name or ID. Try <b>ND</b>, <b>PM_IRIS</b> and <b>R06</b>. The cube isolates a component; Escape returns to the bench.</p>
 <p>The model covers external light paths. Pulse timing, attenuation and distances are illustrative. Some mounts, housings and delay-stage supports are reference models. The side detector is a proposed configuration. The display is not an alignment procedure or a calibration.</p>
 <footer>CAD models from Thorlabs, used with permission. For interactive viewing only. No manufacturer endorsement is implied. <a href="./LICENSES.txt">Software licenses</a></footer>

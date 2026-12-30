@@ -11,7 +11,7 @@ redirect_from:
 ---
 
 <link rel="stylesheet" href="/assets/horizon/research.css?v=research-11">
-<link rel="stylesheet" href="/assets/horizon/home-motion.css?v=home-11">
+<link rel="stylesheet" href="/assets/horizon/home-motion.css?v=home-12">
 <script src="/assets/horizon/hero-backdrop.js?v=hero-4" defer></script>
 <script src="/assets/horizon/games.js?v=games-8" defer></script>
 <script src="/assets/horizon/stars.js?v=stars-1" defer></script>
@@ -29,7 +29,7 @@ redirect_from:
 
 <section class="section horizon-research" aria-labelledby="research-heading">
   <div class="shell">
-    <div class="horizon-section-heading horizon-heading-row" data-reveal><h2 id="research-heading">Now I’m working on</h2><a class="text-link" href="/optical-lab/">Explore the pump–probe bench <span aria-hidden="true">→</span></a></div>
+    <div class="horizon-section-heading" data-reveal><h2 id="research-heading">Now I’m working on</h2></div>
     <div class="horizon-research-grid">
       <article class="horizon-research-card" data-reveal>
         <div class="project-thumb" data-game="hbt"><svg viewBox="0 0 320 160" aria-hidden="true" focusable="false"><path class="fx dash" d="M98 24 L160 44 L172 104 L120 140 L52 128 L30 70 Z"/><circle class="cy glow" cx="84" cy="62" r="4"/><circle class="vi glow" cx="132" cy="92" r="3"/><circle class="vi glow" cx="136" cy="96" r="3"/><circle class="co glow" cx="70" cy="108" r="3"/><circle class="co glow" cx="74" cy="104" r="3"/><circle class="ring" cx="84" cy="62" r="9"/><path class="fx" d="M202 26 V78 H308"/><path class="ln thin" d="M202 78 L202 77.7 L203 77.7 L204 77.7 L205 77.6 L206 77.6 L207 77.5 L208 77.5 L209 77.5 L210 77.4 L211 77.4 L212 77.3 L213 77.2 L214 77.2 L215 77.1 L216 77 L217 77 L218 76.9 L219 76.8 L220 76.7 L221 76.6 L222 76.5 L223 76.4 L224 76.2 L225 76.1 L226 76 L227 75.8 L228 75.7 L229 75.5 L230 75.3 L231 75.2 L232 75 L233 74.8 L234 74.5 L235 74.3 L236 74 L237 73.7 L238 73.3 L239 72.9 L240 72.4 L241 71.8 L242 71 L243 69.9 L244 68.5 L245 66.5 L246 63.5 L247 59.3 L248 53.4 L249 47.2 L250 44.1 L251 47.1 L252 53.3 L253 59 L254 63.2 L255 66.1 L256 68 L257 69.4 L258 70.3 L259 71.1 L260 71.6 L261 72.1 L262 72.4 L263 72.8 L264 73 L265 73.3 L266 73.5 L267 73.7 L268 73.9 L269 74.1 L270 74.2 L271 74.4 L272 74.6 L273 74.7 L274 74.9 L275 75 L276 75.2 L277 75.3 L278 75.4 L279 75.6 L280 75.7 L281 75.8 L282 76 L283 76.1 L284 76.2 L285 76.3 L286 76.4 L287 76.5 L288 76.6 L289 76.7 L290 76.8 L291 76.9 L292 77 L293 77.1 L294 77.1 L295 77.2 L296 77.3 L297 77.3 L298 77.4 L299 77.4 L300 77.5 L301 77.5 L302 77.6 L303 77.6 L304 77.6 L305 77.7 L306 77.7 L307 77.7 L308 77.7"/><rect class="dim" x="202" y="108" width="2.2" height="34"/><rect class="dim" x="205.4" y="108" width="2.2" height="34"/><rect class="dim" x="208.9" y="108" width="2.2" height="34"/><rect class="dim" x="212.3" y="108.1" width="2.2" height="33.9"/><rect class="dim" x="215.8" y="108.1" width="2.2" height="33.9"/><rect class="dim" x="219.2" y="108.2" width="2.2" height="33.8"/><rect class="dim" x="222.7" y="108.3" width="2.2" height="33.7"/><rect class="dim" x="226.2" y="108.4" width="2.2" height="33.6"/><rect class="dim" x="229.6" y="108.8" width="2.2" height="33.2"/><rect class="dim" x="233.1" y="109.3" width="2.2" height="32.7"/><rect class="dim" x="236.5" y="110.1" width="2.2" height="31.9"/><rect class="dim" x="239.9" y="111.5" width="2.2" height="30.5"/><rect class="dim" x="243.4" y="113.8" width="2.2" height="28.2"/><rect class="dim" x="246.8" y="117.8" width="2.2" height="24.2"/><rect class="dim" x="250.3" y="124.3" width="2.2" height="17.7"/><rect class="dim" x="253.8" y="135.2" width="2.2" height="6.8"/><rect class="dim" x="257.2" y="124.3" width="2.2" height="17.7"/><rect class="dim" x="260.6" y="117.8" width="2.2" height="24.2"/><rect class="dim" x="264.1" y="113.8" width="2.2" height="28.2"/><rect class="dim" x="267.6" y="111.5" width="2.2" height="30.5"/><rect class="dim" x="271" y="110.1" width="2.2" height="31.9"/><rect class="dim" x="274.4" y="109.3" width="2.2" height="32.7"/><rect class="dim" x="277.9" y="108.8" width="2.2" height="33.2"/><rect class="dim" x="281.4" y="108.4" width="2.2" height="33.6"/><rect class="dim" x="284.8" y="108.3" width="2.2" height="33.7"/><rect class="dim" x="288.2" y="108.2" width="2.2" height="33.8"/><rect class="dim" x="291.7" y="108.1" width="2.2" height="33.9"/><rect class="dim" x="295.1" y="108.1" width="2.2" height="33.9"/><rect class="dim" x="298.6" y="108" width="2.2" height="34"/><rect class="dim" x="302.1" y="108" width="2.2" height="34"/><rect class="dim" x="305.5" y="108" width="2.2" height="34"/><path class="fx" d="M202 142 H308"/></svg></div>
@@ -44,6 +44,13 @@ redirect_from:
         <h3>Lab software</h3><p>Numerical models and software for spectroscopy, data analysis, and optical experiments.</p><a class="text-link" href="/software/">See the software <span aria-hidden="true">→</span></a>
       </article>
     </div>
+    <a class="bench-tour" id="pump-probe" href="/optical-lab/">
+      <div class="bench-copy">
+        <h3>Pump–probe spectroscopy</h3>
+        <span class="bench-action">Explore the interactive 3D model <span aria-hidden="true">→</span></span>
+      </div>
+      <img src="/optical-lab/bench.webp" width="1600" height="960" loading="lazy" decoding="async" alt="">
+    </a>
   </div>
 </section>
 

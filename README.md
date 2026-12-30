@@ -44,7 +44,11 @@ Open `/optical-lab/` from the homepage or Software. The viewer is a static site
 within the site. Keep its index, scripts, licenses, overview and the case-sensitive
 `hd/` assets together. Serve the binary assets as ordinary files: their internal
 compression is decoded by the viewer, not by a server-side content encoding.
-The homepage should never prefetch these assets. Keep authoring files and CAD
+Only the preview image should load on the homepage. The worker at
+`/optical-lab/isolate.js` adds COOP and COEP to the bench and its workers, not
+the homepage. On first use, a single reload enables the shared-memory renderer.
+Keep `bands.js` and `tiles.wasm` beside `viewer.js`; non-isolated browsers fall
+back to WebGL. Keep authoring files and CAD
 sources outside this repository; see the model notes for the scope of the display.
 
 Run the small regression checks:

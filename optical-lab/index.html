@@ -2,7 +2,7 @@
 <html lang="en" translate="no" class="notranslate"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="google" content="notranslate">
 <meta name="color-scheme" content="dark"><title>Pump–probe optical bench · Zhongqi Xiu</title>
-<link rel="preload" href="./viewer.js?v=2" as="script">
+<link rel="preload" href="./viewer.js?v=44" as="script">
 <link rel="icon" href="/images/favicon-32.png">
 <meta name="description" content="Explore a two-level pump–probe experiment. Follow the pump, probe and signal paths, and select any of 113 components to see what it does.">
 <meta property="og:image" content="https://k-telux.github.io/optical-lab/bench.webp">
@@ -141,7 +141,7 @@ input[type=range]::-moz-range-thumb{width:12px;height:12px;background:#e0ffff;bo
 </defs></svg>
 <main id="stage"></main>
 <div id="legend" role="group" aria-label="Beam colors"></div>
-<a id="return" href="/software/#try" aria-label="Return to Software"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M20 12H4m7 7-7-7 7-7"/></svg>Software</a>
+<a id="return" href="/#pump-probe" aria-label="Return to homepage"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M20 12H4m7 7-7-7 7-7"/></svg>Home</a>
 <div id="hover" hidden></div>
 <div id="load" role="status"><img src="./bench.webp" width="1600" height="960" alt="Two-level pump–probe bench" fetchpriority="high"><span id="loadText">Loading the optical bench…</span><progress id="progress" hidden max="1" aria-label="Loading progress"></progress></div>
 <div id="transfer" hidden role="status"><span></span><button hidden id="retry">Retry</button></div>
@@ -180,5 +180,32 @@ input[type=range]::-moz-range-thumb{width:12px;height:12px;background:#e0ffff;bo
 <button id="full" data-i="full" title="Full screen"></button>
 </nav></div>
 <noscript><style>#loadText{display:none}</style><p class="notice">Enable JavaScript to explore this optical bench. <a href="./about.html">Read the model notes</a></p></noscript>
-<script src="./viewer.js?v=2" onerror="document.getElementById('loadText').textContent='Could not load the viewer. Check your connection and reload.'"></script>
+<script>
+// On a static host, activate the viewer-scoped worker before starting 3D.
+// A blocked registration or a failed first navigation must not cause a loop.
+async function boot(){
+ const sw=navigator.serviceWorker,flag='bench-isolation-tried'
+ try{
+  if(self.crossOriginIsolated)sessionStorage.removeItem(flag)
+  else if(sw&&self.isSecureContext&&window.top===window&&!sw.controller&&!sessionStorage.getItem(flag)){
+   const install=async()=>{
+    await sw.register('./isolate.js',{scope:'./',updateViaCache:'none'})
+    await sw.ready
+    if(!sw.controller)await new Promise(ok=>sw.addEventListener('controllerchange',ok,{once:true}))
+    return true
+   }
+   if(await Promise.race([install(),new Promise(ok=>setTimeout(()=>ok(false),4500))])){
+    sessionStorage.setItem(flag,'1')
+    location.reload()
+    return
+   }
+  }
+ }catch{/* Storage or service workers may be disabled. Use the normal viewer. */}
+ const script=document.createElement('script')
+ script.src='./viewer.js?v=44'
+ script.onerror=()=>document.getElementById('loadText').textContent='Could not load the viewer. Check your connection and reload.'
+ document.head.append(script)
+}
+boot()
+</script>
 </body></html>
