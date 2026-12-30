@@ -10,7 +10,7 @@ lede: Every page on this site.
 <div class="index-list">
 <a href="/"><span>01</span><h2>Home</h2><p>Who I am and what I work on.</p><span aria-hidden="true">↗</span></a>
 <a href="/projects/"><span>02</span><h2>Research</h2><p>Current work, earlier projects and competitions.</p><span aria-hidden="true">↗</span></a>
-<a href="/software/"><span>03</span><h2>Software</h2><p>OpticalModeler and other open-source tools, with a moiré display and a formula editor to try.</p><span aria-hidden="true">↗</span></a>
+<a href="/software/"><span>03</span><h2>Software</h2><p>OpticalModeler, open-source lab tools and interactive experiments.</p><span aria-hidden="true">↗</span></a>
 <a href="/publications/"><span>04</span><h2>Publications</h2><p>Papers and manuscripts.</p><span aria-hidden="true">↗</span></a>
 <a href="/resource/"><span>05</span><h2>Talks</h2><p>Talk slides and teaching materials.</p><span aria-hidden="true">↗</span></a>
 <a href="/cv/"><span>06</span><h2>Curriculum vitae</h2><p>Skills, research, education and a PDF.</p><span aria-hidden="true">↗</span></a>
@@ -18,4 +18,5 @@ lede: Every page on this site.
 <a href="/gallery/"><span>08</span><h2>Gallery</h2><p>Research groups and posters.</p><span aria-hidden="true">↗</span></a>
 <a href="/music/"><span>09</span><h2>Music</h2><p>Eight tracks on my playlist.</p><span aria-hidden="true">↗</span></a>
 <a href="/pageviews/"><span>10</span><h2>Visitor map</h2><p>Where visitors come from.</p><span aria-hidden="true">↗</span></a>
+<a href="/optical-lab/"><span>11</span><h2>Pump–probe bench</h2><p>Trace the light paths and inspect individual optics on two levels.</p><span aria-hidden="true">↗</span></a>
 </div>

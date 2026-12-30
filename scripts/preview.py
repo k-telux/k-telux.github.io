@@ -75,8 +75,10 @@ def page_for(root, route):
 
 
 def static_file(root, path):
+    if path == "/optical-lab/":
+        path += "index.html"
     parts = path.lstrip("/").split("/")
-    if parts[0] not in ("assets", "images"):
+    if parts[0] not in ("assets", "images", "optical-lab"):
         return None
     if parts[0] == "assets" and any(part.lower() == "apply" for part in parts[1:]):
         return None

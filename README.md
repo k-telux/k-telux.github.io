@@ -38,6 +38,15 @@ explicitly. The native Jekyll build above is the authoritative deployment check.
 The publication target is this root GitHub Pages site (`baseurl: ""`). Page links
 and static assets intentionally use root-relative URLs.
 
+### Pump–probe viewer
+
+Open `/optical-lab/` from the homepage or Software. The viewer is a static site
+within the site. Keep its index, scripts, licenses, overview and the case-sensitive
+`hd/` assets together. Serve the binary assets as ordinary files: their internal
+compression is decoded by the viewer, not by a server-side content encoding.
+The homepage should never prefetch these assets. Keep authoring files and CAD
+sources outside this repository; see the model notes for the scope of the display.
+
 Run the small regression checks:
 
 ```text

@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark"><title>Inside the pump–probe bench · Zhongqi Xiu</title>
+<link rel="icon" href="/images/favicon-32.png">
+<style>
+@view-transition{navigation:auto}
+@media(prefers-reduced-motion:reduce){@view-transition{navigation:none}}
+*{box-sizing:border-box}body{margin:0;background:#090f19;color:#c9d6e4;font:17px/1.65 system-ui,sans-serif}
+main{width:min(720px,90vw);margin:40px auto 80px}nav{display:flex;justify-content:space-between}a{color:#8ae5df;text-underline-offset:.22em}
+h1,h2{color:#f3f8ff;line-height:1.14;letter-spacing:-.025em}h1{margin:56px 0 18px;font:500 clamp(36px,6vw,58px)/1.08 Georgia,serif}h2{margin:34px 0 8px;font-size:22px}
+figure{margin:20px 0}img{width:100%;height:auto;display:block}figcaption,footer{font-size:14px;color:#a8bcd1}footer{border-top:1px solid #344254;padding-top:22px;margin-top:36px}
+</style></head>
+<body><main>
+<nav><a href="./">← Interactive bench</a><a href="/software/#try">Software</a></nav>
+<h1>Inside the pump–probe bench</h1>
+<p>How does a sample change in the moments after excitation? The pump pulse starts the change. A second pulse probes the sample after a controllable delay.</p>
+<figure><img src="./bench.webp" width="1600" height="960" alt="Two decks of mirrors, filters and lenses. The pump and probe meet on the lower deck, then travel up to the cryostat."><figcaption>Studio 3.2 · A two-level reconstruction in OpticalModeler. Beam colors identify paths, not the wavelengths you would see.</figcaption></figure>
+<h2>Start with the lower deck</h2>
+<p>Press play to follow both paths. The amplifier supplies the pump. Moving the delay stage changes the distance the pump travels and hence its arrival time. A splitter sends a small fraction through an independent iris to a power sensor. That branch ends there.</p>
+<p>The other arm focuses pulses into a YAG crystal to generate a broadband probe. The two beams meet at the combiner. Four mirrors on the tall vertical board lift them to the upper deck.</p>
+<h2>Follow the return</h2>
+<p>The returning signal travels through the collection optics, the reflective scanner and the spectrometer entrance slit. A separate white-light arm forms the camera image. Use the layers button to switch between pump–probe, power monitoring, continuous-wave excitation and imaging.</p>
+<h2>Inspect an optic</h2>
+<p>Drag to orbit and scroll or pinch to zoom. Right-drag or move two fingers together to pan. Select a component for its role, or press <b>/</b> and search for a name or ID. Try <b>ND</b>, <b>PM_IRIS</b> and <b>R06</b>. The cube isolates a component; Escape returns to the bench.</p>
+<p>The model covers external light paths. Pulse timing, attenuation and distances are illustrative. Some mounts, housings and delay-stage supports are reference models. The side detector is a proposed configuration. The display is not an alignment procedure or a calibration.</p>
+<footer>CAD models from Thorlabs, used with permission. For interactive viewing only. No manufacturer endorsement is implied. <a href="./LICENSES.txt">Software licenses</a></footer>
+</main></body></html>

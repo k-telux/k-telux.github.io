@@ -31,6 +31,9 @@ class PreviewTest(unittest.TestCase):
                     encoding="utf-8",
                 )
             (root / "assets/audio.mp3").write_bytes(b"0123456789")
+            (root / "optical-lab/hd").mkdir(parents=True)
+            (root / "optical-lab/index.html").write_bytes(b"bench")
+            (root / "optical-lab/hd/ND.bin").write_bytes(b"detail")
             for name in ("assets/Apply/private.txt", "artifacts/private.txt"):
                 (root / name).write_text("private", encoding="utf-8")
 
@@ -53,6 +56,8 @@ class PreviewTest(unittest.TestCase):
                     connection.close()
 
             try:
+                self.assertEqual(request("/optical-lab/")[2], b"bench")
+                self.assertEqual(request("/optical-lab/hd/ND.bin")[2], b"detail")
                 for path in ("/", "/about", "/about/", "/resume", "/cv/"):
                     status, _, body = request(path)
                     self.assertEqual(status, 200)
