@@ -1,0 +1,302 @@
+---
+layout: null
+permalink: /optical-lab/trial.html
+sitemap: false
+---
+<!doctype html>
+<html lang="en" translate="no" class="notranslate"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="google" content="notranslate">
+<meta name="color-scheme" content="dark"><title>Trial · Pump–probe optical bench</title>
+<!-- Trial page, not linked from the site. trial.html runs viewer-trial.js, trial.html?now runs the published viewer.js.
+     When the trial ends, delete this file and viewer-trial.js. -->
+<meta name="robots" content="noindex,nofollow">
+<script>
+document.documentElement.dataset.viewer=/[?&]now\b/.test(location.search)?'./viewer.js?v=44':'./viewer-trial.js?v=1'
+document.head.append(Object.assign(document.createElement('link'),{rel:'preload',href:document.documentElement.dataset.viewer,as:'script'}))
+</script>
+<link rel="icon" href="/images/favicon-32.png">
+<meta name="description" content="Explore a two-level pump–probe experiment. Follow the pump, probe and signal paths, and select any of 113 components to see what it does.">
+<meta property="og:image" content="https://k-telux.github.io/optical-lab/bench.webp">
+<style>*{box-sizing:border-box} [hidden]{display:none!important}
+:root{color-scheme:dark;--a:#83e5e1;--dim:#a9b8ca;font:14px/1.5 "Segoe UI",system-ui,sans-serif;color:#f3f8ff}
+body{margin:0;overflow:hidden;background:#070c14}
+#stage{position:fixed;inset:0;background:radial-gradient(ellipse 75% 70% at 50% 48%,#233246 0,#131f2f 50%,#080f19 96%)}
+canvas{display:block;cursor:grab;touch-action:none}canvas:active{cursor:grabbing}
+#legend{position:fixed;left:clamp(16px,2.6vw,46px);top:max(22px,env(safe-area-inset-top));display:flex;gap:9px 21px;flex-wrap:wrap;pointer-events:none;color:#dae4ef;font-size:13px;font-weight:500;text-shadow:0 1px 4px #030811;user-select:none;max-width:95vw}
+#legend span,.row,.options,#atten,#bar,label,#config{display:flex;align-items:center}
+#legend span:before,#mark,.dot{content:"";background:var(--light);box-shadow:0 0 8px color-mix(in srgb,var(--light),transparent 60%);display:inline-block;width:17px;height:2px;margin-right:8px;border-radius:5px}
+#hover{position:fixed;pointer-events:none;padding:5px 10px;font-size:13px;background:#08131de8;border-radius:7px;border:1px solid #acdaed3d}
+#load{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;gap:14px;text-align:center;pointer-events:none}
+#load img{width:min(100vw,135dvh);height:auto;max-height:78dvh;object-fit:contain;mask-image:radial-gradient(ellipse 77% 74%,#000 55%,transparent 94%)}
+#load button{pointer-events:auto;background:#203649;padding:8px 24px}
+#load span{max-width:90vw;text-wrap:balance}
+#load a{pointer-events:auto;color:var(--a)}
+#load.flat{pointer-events:auto;grid-template-rows:1fr auto;grid-template-columns:100%;gap:0;padding:44px 12px 18px}
+#figure{width:100%;min-height:0;overflow:hidden;cursor:grab;user-select:none}
+#figure:active{cursor:grabbing}
+#figure img{width:100%;height:100%;max-height:none;mask-image:none;pointer-events:none}
+.flat section{width:min(480px,100%);max-height:48dvh;text-align:left;border-radius:16px;padding:12px 18px;overflow:auto}
+#load.flat button{padding:4px 14px;min-height:30px}
+#guide{background:#223549;width:100%;margin:10px 0 4px}
+.flat a{display:inline-block;margin-top:9px}
+#transfer{position:fixed;top:18px;right:18px;color:#c0d1df;padding:5px 11px;background:#0b1623df;border-radius:9px;font-size:12px}
+#retry{color:var(--a);min-height:25px;margin-left:6px}
+#renderMode{display:block;margin:6px 0 0;font:inherit;font-size:12px;line-height:1.6;color:#a9b8ca}
+#progress{accent-color:var(--a);width:min(255px,65vw);height:5px}
+@media(max-width:675px){#transfer{top:78px;right:10px}}
+#time{min-width:92px;text-align:center;font-variant-numeric:tabular-nums}
+.glass{background:linear-gradient(145deg,#182433f5,#101926f7);border:1px solid #aecce432;box-shadow:0 10px 36px #02060c5e,inset 0 1px #ffffff08}
+#dock{position:fixed;bottom:max(3.6vh,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:min(754px,96vw);pointer-events:none}
+#dock>*{pointer-events:auto}
+#bar{height:60px;border-radius:19px;padding:8px 11px;gap:3px}
+button,select,input{font:inherit;color:inherit;cursor:pointer;accent-color:var(--a)}
+button,select{background:none;border:none;border-radius:10px;padding:0 7px;flex-shrink:0;min-height:36px;display:inline-flex;align-items:center;justify-content:center;transition:background .13s,color .15s}
+button{color:#d0ddeb;min-width:36px}button:hover,select:hover{background:#a6c9ec1c;color:white}
+button[aria-pressed=true],button.active{color:var(--a);background:#5ee1d41a}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--a);outline-offset:1px}
+svg{height:19px;width:19px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linejoin:round;stroke-linecap:round}
+#play{background:var(--a);color:#0b2228;border-radius:50%;height:38px;width:38px}#play:hover{background:#bef9f6}
+#rate{appearance:none;font-weight:600;width:52px;text-align:center;padding:0}
+option{background:#132030}i{height:21px;width:1px;background:#abc4e133;margin:0 6px}
+input[type=range]{appearance:none;margin:0 11px;flex:1;min-width:44px;padding:0;height:30px;background:transparent}
+input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:3px;background:linear-gradient(90deg,var(--a) var(--p),#455266 var(--p))}
+input[type=range]::-webkit-slider-thumb{appearance:none;height:12px;width:12px;margin-top:-4px;background:#e0ffff;border-radius:50%;box-shadow:0 0 6px #8ce1ff48}
+time,output{font:13px ui-monospace,Consolas,monospace;color:var(--dim);font-variant-numeric:tabular-nums;white-space:nowrap}time b{font-weight:500;color:white}
+aside{position:absolute;bottom:calc(100% + 13px);right:0;width:min(415px,100%);max-height:calc(90dvh - 86px);overflow:auto;overscroll-behavior:contain;padding:13px 17px 16px;border-radius:17px}
+#info{width:min(510px,100%);left:50%;right:auto;transform:translateX(-50%);padding:11px 15px 14px 18px}
+.row strong,.row b{font-size:16px;margin-right:auto;font-weight:600;line-height:1.35}
+.row button{min-width:30px;padding:4px}
+#tag,small{font-size:12px;font-family:Consolas,monospace;color:var(--dim);margin:0 8px}
+#mark,.dot{height:7px;width:7px;flex-shrink:0}
+p{margin:3px 0 0;color:#cbd8e6;line-height:1.65}
+#atten{margin-top:6px;color:#cbd8e6}
+#query{background:transparent;padding:7px;border:none;flex:1;min-width:0;cursor:text;font-size:16px}
+#results{overflow:auto;max-height:min(47dvh,418px);margin-top:10px;scrollbar-width:thin}
+#results button{width:100%;text-align:left;justify-content:start;padding:6px 10px;gap:5px}
+#results small{margin-left:auto}
+#menu b{font-size:14px;font-weight:600}.options{margin:6px 0 16px;gap:3px}.options button{flex:1;padding:2px 5px;background:#a8d2ee0b;font-size:13px}
+#config{justify-content:space-between;gap:6px;margin-bottom:10px;flex-wrap:wrap}
+label{gap:5px;font-size:13px}#port{background:#283749}
+@media(max-width:675px){
+ #full,#home,i{display:none}#bar{height:auto;display:grid;grid-template-columns:repeat(7,1fr);padding:4px 9px 9px;justify-items:center;gap:1px}
+ #seek{grid-row:1;grid-column:1/6;width:94%}time{grid-row:1;grid-column:6/8;font-size:12px}
+ #rate{grid-column:3/5;width:100%;min-height:36px}#dock{bottom:max(12px,env(safe-area-inset-bottom));width:calc(100% - 24px)}
+ #legend{font-size:12px;gap:7px 12px;max-width:90vw}#legend span:before{width:12px;margin-right:5px}
+ #tag{display:none}#info{padding:9px 12px 12px}aside{padding:11px}p{font-size:13px}.row strong{font-size:15px}
+}
+@media(max-height:535px){#dock{bottom:7px}#bar{height:47px}#legend{top:9px}aside{max-height:65dvh}#info{left:0;transform:none;width:min(40vw,352px)}#tag{display:none}#info p{font-size:12px}}
+button:disabled{opacity:.38;cursor:default}
+@media(max-width:675px) and (max-height:535px){
+ #bar{display:flex;height:auto;gap:1px;padding:4px 7px}
+ #rate{width:51px}#seek{width:auto;flex:1;min-width:22px;margin:0 6px}
+ #info{width:46vw;max-height:62dvh}#info strong{font-size:13px}
+ #menu{max-height:calc(100dvh - 82px)}#legend{font-size:11px}
+}
+@media(max-width:490px) and (max-height:535px){#time{display:none}#info{width:70vw}}
+@media(max-width:445px) and (min-height:536px){#time{min-width:0;font-size:11px}}
+@media(max-width:355px){.row button{min-width:26px}.row strong{font-size:13px}#info{padding:8px 10px}.options button{font-size:12px;padding:3px}}
+#return{position:fixed;top:max(13px,env(safe-area-inset-top));right:clamp(12px,2vw,38px);color:#e8f3fb;font-weight:500;display:flex;align-items:center;gap:6px;padding:8px 12px;border:1px solid #b6e5ff1c;background:#0a1622e6;border-radius:12px;text-decoration:none}
+#return:hover,#return:focus-visible{color:var(--a);border-color:var(--a)}
+#return svg{width:17px;height:17px}
+#legend{max-width:calc(100vw - 174px)}
+#transfer{top:70px}
+.guide,.credit{font-size:13px;margin-top:12px}
+.credit{color:var(--dim)}.credit a,.notice a{color:var(--a)}
+#info strong{overflow-wrap:anywhere}
+#results button{line-height:1.4}
+#results small{padding-left:8px}
+.notice{position:fixed;bottom:8%;width:100%;text-align:center}
+.options button{font-weight:500;line-height:1.2;min-height:40px}
+#info{bottom:calc(100% + 12px)}
+#bar{touch-action:manipulation}
+#query{font-size:16px}
+input[type=range]::-moz-range-track{height:4px;background:#455266;border-radius:2px}
+input[type=range]::-moz-range-progress{height:4px;background:var(--a)}
+input[type=range]::-moz-range-thumb{width:12px;height:12px;background:#e0ffff;border:none}
+@media(max-width:675px){
+ #legend{max-width:calc(100vw - 90px);top:max(14px,env(safe-area-inset-top));gap:6px 12px}
+ #return{font-size:0;gap:0;padding:10px;top:max(10px,env(safe-area-inset-top))}
+ #transfer{top:85px;max-width:75vw}
+ #results small{margin:0 0 0 auto;font-size:11px}
+ #config{justify-content:start}
+ #menu{padding:12px}
+ #modes button{padding:0 2px}
+ #atten{gap:2px;font-size:12px}
+ #query{padding:5px 0}
+}
+@media(max-height:535px){#legend{top:11px}#return{top:6px}#info{width:min(44vw,354px)}#info .row button{min-width:25px}#transfer{top:52px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+#return{z-index:2}
+#dock{z-index:3}
+@view-transition{navigation:auto}
+::view-transition{pointer-events:none}
+@media(prefers-reduced-motion:reduce){@view-transition{navigation:none}}
+@media(max-width:480px){#modes{display:grid;grid-template-columns:1fr 1fr}#info .row{gap:1px}#info #name{hyphens:auto;line-height:1.2}}
+@media(max-height:535px){#query{font-size:16px}#load img{max-height:65dvh}#load{gap:6px}}
+#trial{position:fixed;left:clamp(16px,2.6vw,46px);top:58px;z-index:2;width:max-content;max-width:min(292px,calc(100vw - 32px));padding:10px 14px 12px;border-radius:14px;font:13px/1.6 "Segoe UI","Microsoft YaHei",system-ui,sans-serif}
+#trial b{font-weight:600}#trial a{color:var(--a);margin-left:10px}
+#tFps{font-size:20px;color:var(--a);font-variant-numeric:tabular-nums}
+#tHw{color:var(--dim);font-size:12px;word-break:keep-all}
+#tRun{background:#5ee1d41a;color:var(--a);padding:0 12px;min-height:32px;margin-top:8px}
+#tOut{border-spacing:0;margin-top:6px;font-variant-numeric:tabular-nums}
+#tOut th{font-weight:400;color:var(--dim)}#tOut th,#tOut td{padding:1px 0 1px 16px;text-align:right}#tOut :first-child{padding-left:0;text-align:left}
+#tOut td:last-child{color:var(--a);font-weight:600}
+#tShield{position:fixed;inset:0;z-index:9;cursor:progress}
+@media(max-width:675px){#trial{top:96px;left:12px;padding:8px 12px 10px}}
+@media(max-height:535px){#trial{top:46px}}
+</style></head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<g id="playI"><path d="M6 4.8q0-1.7 1.5-.9L20 11.3q1 .7 0 1.4L7.5 20.1Q6 21 6 19.2Z" fill="currentColor" stroke="none"/></g>
+<g id="pauseI" stroke-width="4"><path d="M8 5v14m8-14v14"/></g>
+<g id="replayI"><path d="M4 10a8 8 0 1 1 .7 6M4 4v6h6"/></g>
+<g id="powerI"><path d="M5.9 6a8.6 8.6 0 1 0 12.2 0M12 2v10"/></g>
+<g id="searchI"><circle cx="10.5" cy="10.5" r="7.2"/><path d="m16 16 5 5"/></g>
+<g id="viewI"><path d="m2 7 10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5"/></g>
+<g id="fullI"><path d="M3 9V4h5m8 0h5v5M3 15v5h5m8 0h5v-5"/></g>
+<g id="closeI"><path d="m6 6 12 12M6 18 18 6"/></g>
+<g id="nextI"><path d="m9 5 7 7-7 7"/></g>
+<g id="prevI"><path d="m15 5-7 7 7 7"/></g>
+<g id="soloI"><path d="m12 2 9 5v10l-9 5-9-5V7zM3 7l9 5 9-5M12 12v10"/></g>
+<g id="homeI"><path d="M3 10 12 3l9 7v10h-7v-6h-4v6H3z"/></g>
+</defs></svg>
+<main id="stage"></main>
+<div id="legend" role="group" aria-label="Beam colors"></div>
+<a id="return" href="/#pump-probe" aria-label="Return to homepage"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M20 12H4m7 7-7-7 7-7"/></svg>Home</a>
+<div id="hover" hidden></div>
+<div id="load" role="status"><img src="./bench.webp" width="1600" height="960" alt="Two-level pump–probe bench" fetchpriority="high"><span id="loadText">Loading the optical bench…</span><progress id="progress" hidden max="1" aria-label="Loading progress"></progress></div>
+<div id="transfer" hidden role="status"><span></span><button hidden id="retry">Retry</button></div>
+<div id="dock" hidden>
+<aside class="glass" id="info" hidden>
+<div class="row"><span id="mark"></span><strong id="name"></strong><small id="tag"></small>
+<button id="prev" title="Previous component" data-i="prev"></button><button id="next" title="Next component" data-i="next"></button>
+<button id="solo" title="Isolate component / Show bench" data-i="solo"></button><button id="close" title="Back to the bench (Esc)" data-i="close"></button></div>
+<p id="what"></p><label id="atten" hidden>Transmission (illustrative) <input type="range" id="trans" min="0" max="100" value="82"><output id="percent">82%</output></label>
+</aside>
+<aside class="glass" id="menu" hidden>
+<div class="row"><b>View</b><button data-hide title="Close" data-i="close"></button></div>
+<div class="options" id="angles"><button value="both">Overview</button><button value="lower">Lower</button><button value="upper">Upper</button><button value="follow">Follow light</button></div>
+<b>Beam path</b>
+<div id="modes" class="options"><button value="bench">Pump–probe</button><button value="detail">Monitor</button><button value="cw">CW</button><button value="white">Imaging</button></div>
+<div id="config"><label>Detector<select id="port"><option value="rear">Rear port</option><option value="side">Side port (proposed)</option></select></label>
+<label><input type="checkbox" id="shutter"> Close shutter</label></div>
+<div class="row" style="justify-content:space-between"><label><input type="checkbox" id="loop" checked> Loop</label>
+<label>Frame cap<select id="fps"><option value="auto">Auto</option><option value="60">60</option><option value="120">120</option></select></label></div>
+<small id="renderMode"></small><p class="guide">Drag to rotate. Scroll or pinch to zoom. Select an optic to inspect it. Press / to search.</p>
+<p class="credit">CAD models from Thorlabs, used with permission. <a href="./about.html">Model notes</a></p>
+</aside>
+<aside class="glass" id="find" hidden>
+<div class="row"><input type="search" id="query" placeholder="Find a component or ID" aria-label="Find a component" autocomplete="off"><small id="count"></small><button data-hide title="Close" data-i="close"></button></div>
+<div id="results"></div></aside>
+<nav id="bar" class="glass" aria-label="Playback and view">
+<button data-i="play" id="play" title="Play / pause (Space)"></button>
+<button data-i="replay" id="replay" title="Replay (R)"></button>
+<input id="seek" aria-label="Playback position" type="range" min="0" max="16" value="0" step=".01">
+<time id="time"></time>
+<select id="rate" title="Speed" aria-label="Speed"><option value=".25">0.25×</option><option value=".5">0.5×</option><option value="1" selected>1×</option><option value="1.5">1.5×</option><option value="2">2×</option><option value="4">4×</option></select>
+<i></i><button id="power" title="Toggle light (L)" data-i="power"></button>
+<button id="views" data-i="view" title="Views and beam paths"></button>
+<button id="search" data-i="search" title="Find a component (/)"></button>
+<button id="home" data-i="home" title="Reset view (H)"></button>
+<button id="full" data-i="full" title="Full screen"></button>
+</nav></div>
+<noscript><style>#loadText{display:none}</style><p class="notice">Enable JavaScript to explore this optical bench. <a href="./about.html">Read the model notes</a></p></noscript>
+<div id="trial" class="glass" lang="zh"><div><b id="tName"></b><a id="tSwap"></a></div>
+<div>转动时 <b id="tFps">–</b> 帧/秒</div><div id="tHw"></div><table id="tOut" hidden></table><button id="tRun" hidden></button></div>
+<div id="tShield" hidden></div>
+<script>
+(()=>{
+const $=id=>document.getElementById(id),stage=$('stage'),NOW=document.documentElement.dataset.viewer.includes('viewer.js'),KEY='bench-trial',sleep=ms=>new Promise(r=>setTimeout(r,ms)),raf=requestAnimationFrame.bind(window),ASK='自动对比，约 1 分钟'
+$('tName').textContent=NOW?'现在的版本':'新版'
+$('tSwap').textContent=NOW?'换成新版':'换成现在的版本'
+$('tSwap').href=NOW?'./trial.html':'./trial.html?now'
+// A new picture is a frame in which the canvas was cleared, or an image from the CPU renderer. The same count for both versions.
+let clears=0,pics=0,gl=null
+const G=WebGL2RenderingContext.prototype,clear=G.clear,E=HTMLCanvasElement.prototype,get=E.getContext,C=CanvasRenderingContext2D.prototype,put=C.putImageData
+G.clear=function(m){clears++;return clear.call(this,m)}
+C.putImageData=function(d,...r){if(d.width>300)pics++;return put.call(this,d,...r)}
+E.getContext=function(t,o){const c=get.call(this,t,o);if(c&&!gl&&t==='webgl2')gl=c;return c}
+window.requestAnimationFrame=f=>raf(t=>{const c=clears;f(t);if(clears>c)pics++})
+// Turning by hand: pictures per second over the last second and a half in which the pointer moved.
+let held=false,moved=0
+stage.addEventListener('pointerdown',()=>{if(held)return;held=true;let prev=performance.now(),seen=pics,log=[];raf(function tick(){const t=performance.now();if(t-moved<150)log.push([t-prev,pics-seen]);prev=t;seen=pics;let T=0,N=0;for(let i=log.length;i--&&T<1500;){T+=log[i][0];N+=log[i][1]}if(T>400)$('tFps').textContent=Math.round(1000*N/T);if(log.length>600)log=log.slice(-300);if(held)raf(tick)})},true)
+stage.addEventListener('pointermove',e=>{if(e.buttons)moved=performance.now()},true)
+for(const k of ['pointerup','pointercancel'])addEventListener(k,()=>{held=false},true)
+const read=()=>{try{return JSON.parse(sessionStorage.getItem(KEY))||{}}catch{return {}}},write=s=>sessionStorage.setItem(KEY,JSON.stringify(s))
+// The comparison: the same turn in both versions, first the whole bench, then close to one part.
+async function settled(){let n=-1,since=performance.now();const t0=since;while(performance.now()-since<1300&&performance.now()-t0<40000){const k=performance.getEntriesByType('resource').length;if(k!==n||!$('transfer').hidden){n=k;since=performance.now()}await sleep(100)}}
+async function turn(ms){
+ const c=stage.querySelector('canvas'),w=innerWidth,h=innerHeight,send=(type,x,y,b)=>c.dispatchEvent(new PointerEvent(type,{bubbles:true,cancelable:true,pointerId:77,pointerType:'mouse',isPrimary:true,button:type==='pointermove'?-1:0,buttons:b,clientX:x,clientY:y}))
+ c.setPointerCapture=c.releasePointerCapture=()=>{}
+ let x=w/2,y=h*.45,t=0,first=0,last=0,longest=0,seen=pics
+ send('pointerdown',x,y,1)
+ const t0=performance.now(),p0=pics
+ while(t<ms){x=w/2+w*.16*Math.sin(t*.0017);y=h*.45+h*.07*Math.sin(t*.0029);send('pointermove',x,y,1);await new Promise(raf);const q=performance.now();t=q-t0;if(pics>seen){if(last)longest=Math.max(longest,q-last);last=q;seen=pics}}
+ const r=[Math.round((pics-p0)*1000/t),Math.round(longest)]
+ send('pointerup',x,y,0);delete c.setPointerCapture;delete c.releasePointerCapture
+ return r
+}
+async function measure(){
+ await settled();await turn(1500);await settled()
+ const far=await turn(3000)
+ $('search').click();$('query').value='CHOP';$('query').oninput();$('results').querySelector('button').click()
+ await sleep(1200);await settled();await turn(1500);await settled()
+ const near=await turn(3000)
+ $('home').click()
+ return [far[0],near[0],Math.max(far[1],near[1])]
+}
+function show(s){
+ if(!s.now||!s.new)return
+ const row=(name,i)=>'<tr><td>'+name+'</td><td>'+Number(s.now[i])+'</td><td>'+Number(s.new[i])+'</td></tr>'
+ $('tOut').innerHTML='<tr><th></th><th>现在</th><th>新版</th></tr>'+row('全景（帧/秒）',0)+row('近处（帧/秒）',1)+row('最长停顿（毫秒）',2)
+ $('tOut').hidden=false;$('tRun').textContent='再测一次'
+}
+async function go(){
+ let away=document.hidden;const leave=()=>{away=true}
+ document.addEventListener('visibilitychange',leave)
+ $('tShield').hidden=false;$('tRun').disabled=true;$('tOut').hidden=true;$('tRun').textContent=(NOW?'1/2':'2/2')+' 测试中，先别动鼠标'
+ const s=read()
+ try{s[NOW?'now':'new']=await measure();if(away)throw 0;if(!NOW)s.on=false;write(s);if(NOW){location.href='./trial.html';return}show(s)}
+ catch(e){write({});$('tRun').textContent=away?'页面被切走了，再测一次':'没测完，再测一次';if(e)console.error(e)}
+ document.removeEventListener('visibilitychange',leave);$('tShield').hidden=true;$('tRun').disabled=false
+}
+$('tRun').onclick=()=>{write({on:true});if(NOW)go();else location.href='./trial.html?now'}
+async function start(){
+ while(!performance.getEntriesByName('bench-ready').length)await sleep(200)
+ const x=gl&&gl.getExtension('WEBGL_debug_renderer_info'),name=gl?String(gl.getParameter(x?x.UNMASKED_RENDERER_WEBGL:gl.RENDERER)):'',card=(name.match(/^ANGLE \([^,]*, (.+?)(?: \(0x|, | Direct3D| OpenGL)/)||[0,name])[1],c=stage.querySelector('canvas')
+ $('tHw').textContent=[$('renderMode').textContent.startsWith('Software')?'没有用上显卡':card,navigator.hardwareConcurrency+' 线程',navigator.deviceMemory?'内存 '+navigator.deviceMemory+' GB':'',c.width+'×'+c.height].filter(Boolean).map(t=>t.replace(/ /g,' ')).join(' · ')
+ $('tRun').hidden=false;$('tRun').textContent=ASK
+ const s=read();if(s.on)go();else show(s)
+}
+start()
+})()
+</script>
+<script>
+// On a static host, activate the viewer-scoped worker before starting 3D.
+// A blocked registration or a failed first navigation must not cause a loop.
+async function boot(){
+ const sw=navigator.serviceWorker,flag='bench-isolation-tried'
+ try{
+  if(self.crossOriginIsolated)sessionStorage.removeItem(flag)
+  else if(sw&&self.isSecureContext&&window.top===window&&!sw.controller&&!sessionStorage.getItem(flag)){
+   const install=async()=>{
+    await sw.register('./isolate.js',{scope:'./',updateViaCache:'none'})
+    await sw.ready
+    if(!sw.controller)await new Promise(ok=>sw.addEventListener('controllerchange',ok,{once:true}))
+    return true
+   }
+   if(await Promise.race([install(),new Promise(ok=>setTimeout(()=>ok(false),4500))])){
+    sessionStorage.setItem(flag,'1')
+    location.reload()
+    return
+   }
+  }
+ }catch{/* Storage or service workers may be disabled. Use the normal viewer. */}
+ const script=document.createElement('script')
+ script.src=document.documentElement.dataset.viewer
+ script.onerror=()=>document.getElementById('loadText').textContent='Could not load the viewer. Check your connection and reload.'
+ document.head.append(script)
+}
+boot()
+</script>
+</body></html>
